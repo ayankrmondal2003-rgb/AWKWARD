@@ -46,6 +46,7 @@ Best scores are kept separately for each difficulty. The daily run is always Med
 | Esc | Politely excuse yourself, or pause |
 | M, P, I | Map, phone, items |
 | C | Change your look |
+| N, or the speaker button | All sound on or off |
 | ` (backquote) | Show what each guest is thinking |
 
 On a phone there is a thumb stick, a run button and one action button.

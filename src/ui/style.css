@@ -60,3 +60,7 @@
 @media (max-width:820px){.tool.dress{display:none}}
 /* punchlines: readable width, always above the direction tags */
 .lb:has(.bub){z-index:3}.bub.b-talk{box-shadow:0 4px 18px #0005}
+/* sound on or off: in the tool row, or beside the meters where the row is full */
+.snd.off{background:var(--rose)}.snd .ic{width:24px;height:24px}.fp .snd{position:absolute;right:16px;top:16px;z-index:5;pointer-events:auto}
+@media (max-width:820px){.tools .snd{position:fixed;left:8px;top:174px}}
+@media (max-width:820px) and (max-height:520px){.tools .snd{left:174px;top:8px}}
