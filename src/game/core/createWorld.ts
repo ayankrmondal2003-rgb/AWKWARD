@@ -1,0 +1,32 @@
+import { BAL } from '../config/balance';
+import { ANCHORS, EATING, PHONE_SPOTS, TOY_SPOTS } from '../config/venue';
+import { PROFILES } from '../config/npcProfiles';
+import { makeSchedule } from '../ai/director';
+import { findPath } from '../ai/pathfinding';
+import { makeMissions, makeQuests } from '../systems/missions';
+import { buildGrid, hits } from './collision';
+import { makeRng } from './seededRandom';
+import type { Adaptation, Lang, Mode, Npc, World } from './types';
+let grid: ReturnType<typeof buildGrid> | null = null;
+export const sharedGrid = () => grid ??= buildGrid();
+/** Every task anchor must be reachable from spawn, or the venue is broken. */
+export function unreachable(): string[] {
+  const pts: [string, { x: number; z: number }][] = [...Object.entries(ANCHORS), ...[...EATING, ...TOY_SPOTS, ...PHONE_SPOTS].map((p, i) => ['spot' + i, p] as [string, typeof p]), ...PROFILES.map(p => [p.id, p.home] as [string, typeof p.home])];
+  return pts.filter(([, p]) => hits(p.x, p.z, .2) || !findPath(sharedGrid(), ANCHORS.spawn, p)).map(p => p[0]);
+}
+export function createWorld(o: { seed: number; mode: Mode; lang?: Lang; adapt?: Adaptation }): World {
+  const rng = makeRng(o.seed), adapt = o.adapt ?? { curiosityBias: 0, pastAvoid: [], pastBoundary: [], easier: false };
+  const npcs: Npc[] = PROFILES.map((p, i) => {
+    const j = p.leash === undefined ? 1.2 : 0; let x = p.home.x + rng.range(-j, j), z = p.home.z + rng.range(-j, j); if (hits(x, z)) { x = p.home.x; z = p.home.z; }
+    return { id: p.id, profile: p, x, z, px: x, pz: z, facing: p.zones[0] === 'stage' && p.id !== 'kabir' ? Math.PI / 2 : p.id === 'kabir' ? -Math.PI / 2 : rng.range(0, 6.28), moving: false, goal: { type: 'idle', x, z, since: 0, dur: 0 }, fsm: 'idle', path: [], mood: .2, suspicion: 0, relationship: p.r, curiosity: Math.max(0, Math.min(1, p.c + adapt.curiosityBias)), visible: false, seenFor: 0, lastSeen: null, memory: [], cooldownUntil: (p.persona === 'persistent' ? 4 : 9) + rng() * 4, partnerId: null, invited: false, invitedAt: 0,
+      needs: { hunger: rng() * .5, fatigue: rng() * .4, dance: rng() * .5 }, thinkAt: i * .033 + rng() * 1.5, performUntil: 0, approachStart: 0, replanAt: 0, stuckFor: 0, lastConcern: -99, respectful: false, sprintId: -1, sprintGain: 0, repAt: -99, repTotal: 0, gossipAt: -99, socialUntil: rng() * 5, supportAt: 0, bubble: null, scores: {}, knownZone: null, lines: 0 };
+  });
+  const w: World = {
+    seed: o.seed, mode: o.mode, lang: o.lang ?? 'en', rng, phase: 'ready', elapsed: 0, remaining: BAL.time[o.mode], npcs, byId: Object.fromEntries(npcs.map(n => [n.id, n])),
+    player: { ...ANCHORS.spawn, px: ANCHORS.spawn.x, pz: ANCHORS.spawn.z, facing: -Math.PI / 2, moving: false, sprinting: false, sprintId: 0, energy: BAL.start.energy, reputation: BAL.start.reputation, slots: [], restFor: 0, gardenUsed: 0, earbuds: false },
+    missions: o.mode === 'survival' ? [] : makeMissions(), quests: [], duties: [], dutySeq: 0, nextDuty: 3, carrying: { gift: o.mode !== 'survival', plate: false, toy: false, phone: false, tea: false, photo: false }, taken: { chai: 0, sweets: 0, earbuds: false }, hail: null, encounter: null, action: null, focus: null,
+    events: [], grid: sharedGrid(), globalCooldown: 4, supportUntil: 0, supportAt: 0, warned: [], director: { nextCheck: 5, lastMajor: -99, schedule: [], interest: {}, interestUntil: 0 },
+    stats: { ignored: 0, forced: 0, boundaries: new Set(), persistentTalks: 0, longs: 0, briefs: 0, talks: 0, duties: 0, missed: 0 }, adapt, result: null, textProvider: null, aiReactions: null,
+  };
+  if (o.mode !== 'survival') w.quests = makeQuests(w); makeSchedule(w); return w;
+}
