@@ -70,8 +70,8 @@ describe('phone, chugli and difficulty', () => {
   });
   it('bests are separate per difficulty and looks survive a save', () => {
     const s = defaults(), w = createWorld({ seed: 1, mode: 'speedrun', diff: 'hard' }); begin(w); w.elapsed = 90; finish(w, true, 'left'); expect(record(s, w, '2026-12-22')).toBe(true); expect(s.bestTime).toBeNull(); expect(s.best[bestKey('speedrun', 'hard')]).toBe(90);
-    s.look = { outfit: 'saree', main: '#123456', trim: '#ffffff', skin: '#7D4B2C', hair: 'braid', hairC: '#20130F', bottom: '#33303F', scale: 1.08, wide: 1, glasses: true }; s.name = 'Chintu'; const t = sanitize(JSON.parse(JSON.stringify(s))); expect(t.look).toEqual(s.look); expect(t.name).toBe('Chintu'); expect(t.best['speedrun:hard']).toBe(90);
-    expect(sanitize({ version: 1, name: '<img src=x>', look: { outfit: 'spacesuit', main: 'red;}', scale: 99 } })).toMatchObject({ name: 'img srcx', look: { outfit: 'kurta', main: '#14A38B', scale: 1 } });
+    s.looks.wedding = { outfit: 'saree', main: '#123456', trim: '#ffffff', skin: '#7D4B2C', hair: 'braid', hairC: '#20130F', bottom: '#33303F', scale: 1.08, wide: 1, glasses: true }; s.name = 'Chintu'; const t = sanitize(JSON.parse(JSON.stringify(s))); expect(t.looks).toEqual(s.looks); expect(t.name).toBe('Chintu'); expect(t.best['speedrun:hard']).toBe(90);
+    expect(sanitize({ version: 1, name: '<img src=x>', look: { outfit: 'spacesuit', main: 'red;}', scale: 99 } })).toMatchObject({ name: 'img srcx', looks: { wedding: { outfit: 'kurta', main: '#14A38B', scale: 1 } } });
   });
   it('chugli never comes from the person being talked about twice in one go', () => { for (let i = 0; i < 9; i++) { const w = mk(i); chugli(w, w.byId.dev); chugli(w, w.byId.dev); expect(w.chatQueue.every(c => c.from !== 'dev')).toBe(true); } });
 });

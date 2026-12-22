@@ -1,6 +1,7 @@
 import type { Scene } from '../config/scenes';
 import type { Profile } from '../config/npcProfiles';
 import type { ZoneId } from '../config/venue';
+import type { WorldId } from '../config/worlds';
 import type { Diff, Rules } from '../config/balance';
 import type { Rng } from './seededRandom';
 import type { Grid } from './collision';
@@ -24,7 +25,7 @@ export type ItemId = 'chai' | 'sweets';
 export interface Mission { id: string; title: string; deps: string[]; stage: number; flags: Record<string, boolean>; state: 'locked' | 'available' | 'active' | 'completed'; completedAt: number | null }
 export interface Quest { id: 'toy' | 'chai' | 'phone' | 'dance' | 'photohelp' | 'joota' | 'mehndi' | 'phool'; title: string; stage: number; spot?: Vec; progress: number; state: 'hidden' | 'active' | 'completed' }
 export interface Duty { id: number; kind: 'meet' | 'dance'; npcId?: string; deadline: number; progress: number }
-export interface Option { action: ActionId; label: string; e: number; r: number; s: number; dur: number; tag: string; give?: string; pose?: 'pranam' }
+export interface Option { action: ActionId; label: string; e: number; r: number; s: number; dur: number; tag: string; give?: string; pose?: 'pranam'; /** What the guest says back, for tasks with their own lines. */ reply?: string }
 export interface Encounter { npcId: string; forced: boolean; line: string; ai: boolean; options: Option[]; selected: number; elapsed: number }
 export interface TimedAction { key: string; label: string; dur: number; t: number; done: () => void }
 export interface Interactable extends Vec { key: string; label: string; name: string; dist: number; npcId?: string; run: () => void }
@@ -37,7 +38,7 @@ export type GameEvent =
 export interface Result { won: boolean; reason: 'left' | 'time' | 'energy'; score: number; tier: 'S' | 'A' | 'B' | 'C' | null; missions: number; quests: number; energy: number; reputation: number; remaining: number; elapsed: number; awards: string[]; duties: number }
 export interface Adaptation { curiosityBias: number; pastAvoid: string[]; pastBoundary: string[]; easier: boolean }
 export interface World {
-  seed: number; mode: Mode; diff: Diff; d: Rules; name: string; chatQueue: { at: number; from: string; text: string }[]; chugli: { npcId: string; sorry: boolean }[]; phoneTold: boolean; lang: Lang; rng: Rng; phase: 'ready' | 'playing' | 'won' | 'lost'; elapsed: number; remaining: number; player: Player; npcs: Npc[]; byId: Record<string, Npc>;
+  seed: number; world: WorldId; mode: Mode; diff: Diff; d: Rules; name: string; chatQueue: { at: number; from: string; text: string }[]; chugli: { npcId: string; sorry: boolean }[]; phoneTold: boolean; lang: Lang; rng: Rng; phase: 'ready' | 'playing' | 'won' | 'lost'; elapsed: number; remaining: number; player: Player; npcs: Npc[]; byId: Record<string, Npc>;
   missions: Mission[]; quests: Quest[]; duties: Duty[]; dutySeq: number; nextDuty: number; carrying: { gift: boolean; plate: boolean; toy: boolean; phone: boolean; tea: boolean; photo: boolean; joota: boolean };
   taken: { chai: number; sweets: number; golgappa: number; earbuds: boolean }; hail: { npcId: string; t: number } | null; encounter: Encounter | null; action: TimedAction | null; focus: Interactable | null; helped: boolean; dinnerOpen: boolean;
   events: GameEvent[]; grid: Grid; globalCooldown: number; supportUntil: number; supportAt: number; warned: number[];

@@ -26,9 +26,8 @@ export function buildGrid(): Grid {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (hits((i + .5) * CELL, (j + .5) * CELL, R + 0.02)) blocked[j * w + i] = 1;
   return { w, h, blocked };
 }
-const SIGHT = BLOCKS.filter(b => b.sight);
 export function lineOfSight(a: Vec, b: Vec) {
-  for (const o of SIGHT) {
+  for (const o of BLOCKS) { if (!o.sight) continue;
     let t0 = 0, t1 = 1, ok = true;
     for (const [p, d, lo, hi] of [[a.x, b.x - a.x, o.x - o.w / 2, o.x + o.w / 2], [a.z, b.z - a.z, o.z - o.d / 2, o.z + o.d / 2]]) {
       if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) { ok = false; break; } continue; }

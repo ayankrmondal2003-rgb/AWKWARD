@@ -1,5 +1,6 @@
 import { BAL } from '../src/game/config/balance';
 import { ANCHORS } from '../src/game/config/venue';
+import type { WorldId } from '../src/game/config/worlds';
 import { createWorld } from '../src/game/core/createWorld';
 import { begin, tick } from '../src/game/core/tick';
 import { dist } from '../src/game/core/collision';
@@ -9,8 +10,8 @@ import type { ActionId, Input, Mode, Vec, World } from '../src/game/core/types';
 export type Style = 'polite' | 'chatty' | 'boundary' | 'rude' | 'sprinter' | 'afk';
 const MUST: ActionId[] = ['goodbye', 'congratulate', 'photo', 'invite', 'give', 'remind'];
 /** Plays with the same inputs a person has. think = seconds spent reading each dialogue. */
-export function play(seed: number, style: Style, mode: Mode = 'wedding', think = 2.5, each?: (w: World) => void, diff: 'easy' | 'medium' | 'hard' = 'medium') {
-  const w = createWorld({ seed, mode, diff }); begin(w); let path: Vec[] = [], replan = 0, read = 0, rest = false; const cap = mode === 'survival' ? 900 : 400;
+export function play(seed: number, style: Style, mode: Mode = 'wedding', think = 2.5, each?: (w: World) => void, diff: 'easy' | 'medium' | 'hard' = 'medium', world: WorldId = 'wedding') {
+  const w = createWorld({ seed, mode, diff, world }); begin(w); let path: Vec[] = [], replan = 0, read = 0, rest = false; const cap = mode === 'survival' ? 900 : 400;
   while (w.phase === 'playing' && w.elapsed < cap) {
     const inp: Input = { mx: 0, mz: 0, sprint: false }, p = w.player;
     if (style !== 'afk') {

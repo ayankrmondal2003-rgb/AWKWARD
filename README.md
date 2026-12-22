@@ -1,6 +1,6 @@
 # AWKWARD: Survive the family function
 
-A single-player browser game made for LARPATHON. You are at a big Indian family wedding. You have six obligations, five minutes and a social battery. Twenty relatives and vendors have their own plans, and some of those plans are you.
+A single-player browser game made for LARPATHON. You are at a big Indian family function: a wedding, Diwali, a birthday, a family reunion, an engagement or a housewarming. You have six obligations, five minutes and a social battery. Twenty relatives and vendors have their own plans, and some of those plans are you.
 
 It needs no account, no API key and no real personal information to play.
 
@@ -23,9 +23,24 @@ npm run dev
 | `npm run build` | Type check and production build into `dist/` |
 | `npm run preview` | Serve the production build |
 
+## Six worlds
+
+Choose where to play on the first page. Each world is its own place with its own floor plan, furniture, gate and main tasks. The light, music, conversations, guests' clothes and your own wardrobe change too.
+
+| World | Place | Main tasks (then say goodbye) | Side quest | Music |
+| --- | --- | --- | --- | --- |
+| Wedding | Palace hall with stage, mandap and baraat | Shagun gift, elders' blessing, congratulate, family photo, dinner | Steal the groom's shoes | Shehnai and dhol |
+| Diwali | Haveli courtyard at night with a temple, lamp towers and a round rangoli | Light the diyas, share mithai, elders' blessing, last-minute safai, a sparkler for Ish | Find the kaju katli | Santoor and tabla |
+| Birthday | Backyard with a side gate, bouncy castle, slide and a big cake | Blow up balloons, bring the cake knife, wish Anika, family photo, return gifts | Find the candles | Party pop |
+| Family reunion | Park with a banyan tree, cricket pitch, pond, tents and bonfire | Collect tiffins, score four runs, take the roll call, hear the elders' stories, eat | Find the old album | Guitar and whistle |
+| Engagement | Formal garden with a floral ring stage, pergola, fountain and piano | Make a bouquet, switch on the fairy lights, family photo, rose water welcome, play the couple's song | Find the ring box | Strings and santoor |
+| Housewarming | A real house with six rooms and a front yard | Unpack boxes, boil the milk till it spills, survive the tile opinions, hang the toran, water the plants | Find the keys | Bansuri and temple bell |
+
+Optional AI lines are used only at the wedding; the other worlds use written lines. The rules, timings and scoring are the same in all six, and tests check that every spot can be reached and every evening can be won. All music is original and made in the browser. Best scores and your look are saved separately for each world.
+
 ## How to play
 
-Pick a mode on the first page, then dress your character before walking in: outfit, colours, skin, hair, pagdi, accessories, height, build and an optional nickname. It is saved in your browser only. You can also change it from **Mera look** on the first page, or during a game with the clothes button, C or the pause menu. The clock stops while you change.
+Pick a world and a mode on the first page, then dress your character before walking in: outfit, colours, skin, hair, pagdi, accessories, height, build and an optional nickname. It is saved in your browser only. You can also change it from **Mera look** on the first page, or during a game with the clothes button, C or the pause menu. The clock stops while you change.
 
 Finish all six obligations with enough reputation, then leave through the gate.
 
@@ -55,7 +70,7 @@ On a phone there is a thumb stick, a run button and one action button.
 - **Reputation** (Izzat) comes from kindness and finished tasks.
 - **Attention** (Nazar) rises when people see you run or ignore them. Walking past costs nothing, and saying a polite no lowers it.
 
-**The venue** is 42 x 33 m: stage, dance floor, baithak, buffet, garden, shagun counter, mandap, mehndi corner, chaat gali and a baraat lane.
+**The venue** is about 40 x 33 m, and different in each world. At the wedding it has a stage, dance floor, baithak, buffet, garden, shagun counter, mandap, mehndi corner, chaat gali and a baraat lane.
 
 **The phone** (P) has a family WhatsApp-style group. Ignore someone and the chugli starts there; one sorry per complaint helps. A quick look is free, but if you keep staring, people notice and Izzat drops.
 

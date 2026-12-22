@@ -1,6 +1,6 @@
 import type { ZoneId } from './venue';
 export type Persona = 'supportive' | 'neutral' | 'persistent';
-export interface Look { outfit: 'saree' | 'lehenga' | 'kurta' | 'sherwani' | 'suit' | 'kurti' | 'apron'; main: string; trim: string; skin: string; hair: 'bun' | 'long' | 'bob' | 'short' | 'balding' | 'curly' | 'turban' | 'cap' | 'braid'; hairC: string; scale?: number; wide?: number; glasses?: boolean; moustache?: boolean; beard?: boolean; bindi?: boolean; mala?: boolean; veil?: boolean; bottom?: string; prop?: 'camera' | 'cane' | 'balloon' | 'bag' | 'dhol' }
+export interface Look { outfit: 'saree' | 'lehenga' | 'kurta' | 'sherwani' | 'suit' | 'kurti' | 'apron' | 'tshirt' | 'shirt' | 'dress'; main: string; trim: string; skin: string; hair: 'bun' | 'long' | 'bob' | 'short' | 'balding' | 'curly' | 'turban' | 'cap' | 'braid' | 'partyhat' | 'sunhat' | 'tophat'; hairC: string; scale?: number; wide?: number; glasses?: boolean; moustache?: boolean; beard?: boolean; bindi?: boolean; mala?: boolean; veil?: boolean; bottom?: string; prop?: 'camera' | 'cane' | 'balloon' | 'bag' | 'dhol' }
 export interface Profile {
   id: string; name: string; role: string; cue: string; persona: Persona; voice: 'elder' | 'cousin' | 'neutral' | 'meera' | 'dev';
   c: number; s: number; p: number; r: number; speed: number; zones: ZoneId[]; home: { x: number; z: number }; leash?: number; affectionate?: boolean; pitch: number; look: Look;

@@ -6,7 +6,7 @@ import { Kit, MAT } from './geo';
 export interface Figure { root: THREE.Group; bodyG: THREE.Group; hip: number; head: THREE.Mesh; lower?: THREE.Mesh; armL: THREE.Mesh; armR: THREE.Mesh; foreL: THREE.Mesh; foreR: THREE.Mesh; legL?: THREE.Mesh; legR?: THREE.Mesh; skirt: boolean; phase: number }
 const shade = (c: string, k: number) => '#' + new THREE.Color(c).offsetHSL(0, 0, k).getHexString();
 export function buildFigure(l: Look): Figure {
-  const k = new Kit(), hd = new Kit(), lo = new Kit(), skirt = l.outfit === 'saree' || l.outfit === 'lehenga', W = l.wide ?? 1, HY = 1.4, dark = shade(l.main, -.1);
+  const k = new Kit(), hd = new Kit(), lo = new Kit(), skirt = l.outfit === 'saree' || l.outfit === 'lehenga' || l.outfit === 'dress', W = l.wide ?? 1, HY = 1.4, dark = shade(l.main, -.1);
   // --- clothes
   if (l.outfit === 'saree') {
     lo.cyl(.17 * W, .31 * W, .78, l.main, 0, .03, 0, 12, undefined, dark).cyl(.315 * W, .325 * W, .07, l.trim, 0, .02, 0, 12);
@@ -17,6 +17,14 @@ export function buildFigure(l: Look): Figure {
     lo.cyl(.16, .46, .8, l.main, 0, .03, 0, 14, undefined, shade(l.main, -.08)).cyl(.455, .475, .09, l.trim, 0, .02, 0, 14).cyl(.33, .345, .04, l.trim, 0, .32, 0, 14); k.cyl(.15, .18, .38, l.main, 0, .8, 0, 10).cyl(.185, .19, .05, l.trim, 0, .8, 0, 10);
     if (l.veil) hd.add(new THREE.SphereGeometry(.29, 10, 6, 0, Math.PI * 2, 0, 1.7), l.main, [0, HY + .03, -.05], [-.35, 0, 0]); k.add(new THREE.BoxGeometry(.4, .62, .04), l.main, [0, 1.02, -.25], [.14, 0, 0]);
     k.add(new THREE.TorusGeometry(.13, .022, 5, 12), l.trim, [0, 1.14, .05], [1.25, 0, 0]);
+  } else if (l.outfit === 'dress') {
+    for (const s of [-1, 1]) lo.cyl(.055, .045, .42, l.skin, s * .09, .04, 0, 7).box(.1, .07, .19, l.trim, s * .09, 0, .035);
+    lo.cyl(.165 * W, .36 * W, .46, l.main, 0, .36, 0, 14, undefined, dark).cyl(.355 * W, .37 * W, .06, l.trim, 0, .35, 0, 14); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; lo.ball(.03, l.trim, Math.cos(a) * .285 * W, .54 + (i % 2) * .08, Math.sin(a) * .285 * W); }
+    k.cyl(.16 * W, .175 * W, .4, l.main, 0, .8, 0, 10).cyl(.18 * W, .185 * W, .055, l.trim, 0, .8, 0, 10).add(new THREE.TorusGeometry(.1, .025, 5, 12), l.trim, [0, 1.17, .03], [1.35, 0, 0]);
+  } else if (l.outfit === 'tshirt' || l.outfit === 'shirt') {
+    const s = l.outfit === 'shirt'; k.cyl(.165 * W, .195 * W, .5, l.main, 0, .7, 0, 10, undefined, dark).cyl(.17 * W, .165 * W, .16, l.bottom ?? '#3E5C86', 0, .55, 0, 10);
+    if (s) { k.add(new THREE.BoxGeometry(.03, .44, .02), l.trim, [0, .95, .185 * W], [-.06, 0, 0]).box(.09, .08, .02, shade(l.main, -.07), .09, .97, .172 * W); for (const c of [-1, 1]) k.box(.1, .045, .06, l.trim, c * .06, 1.15, .1, [.3, 0, c * -.35]); for (let i = 0; i < 4; i++) k.ball(.014, dark, 0, .8 + i * .1, .2 * W); }
+    else k.cyl(.185 * W, .19 * W, .09, l.trim, 0, .86, 0, 10).cyl(.085, .09, .04, l.trim, 0, 1.17, 0, 10);
   } else {
     const len = l.outfit === 'suit' ? .5 : l.outfit === 'apron' ? .48 : .72, y = 1.2 - len;
     k.cyl(.16 * W, (l.outfit === 'suit' ? .2 : .25) * W, len, l.main, 0, y, 0, 10, undefined, dark);
@@ -46,6 +54,12 @@ export function buildFigure(l: Look): Figure {
     case 'turban': hd.ball(.27, l.hairC, 0, HY + .17, -.02, [1.02, .66, 1]).add(new THREE.TorusGeometry(.215, .065, 6, 12), shade(l.hairC, -.06), [0, HY + .1, 0], [1.35, 0, 0]).ball(.045, '#F2B33D', 0, HY + .2, .25).cyl(.0, .04, .18, '#FFF6E3', 0, HY + .25, .22, 5); break;
     case 'cap': hd.add(new THREE.SphereGeometry(.25, 10, 5, 0, Math.PI * 2, 0, 1.45), l.hairC, [0, HY + .04, -.01], [-.1, 0, 0]); if (l.outfit === 'apron') hd.cyl(.23, .19, .17, l.hairC, 0, HY + .2, -.02, 10); else hd.box(.26, .03, .16, l.hairC, 0, HY + .08, .26); break;
   }
+  if (l.hair === 'partyhat' || l.hair === 'tophat' || l.hair === 'sunhat') {
+    hd.add(new THREE.SphereGeometry(.252, 10, 6, 0, Math.PI * 2, 0, 1.5), '#2B1712', [0, HY + .02, -.02], [-.35, 0, 0]);
+    if (l.hair === 'partyhat') { hd.cyl(0, .15, .34, l.hairC, 0, HY + .2, -.02, 12).ball(.055, '#FFFFFF', 0, HY + .55, -.02); for (let i = 0; i < 7; i++) { const a = i * 2.4, q = i / 7; hd.ball(.024, '#FFFFFF', Math.cos(a) * .14 * (1 - q * .85), HY + .23 + q * .26, -.02 + Math.sin(a) * .14 * (1 - q * .85)); } }
+    else if (l.hair === 'tophat') hd.cyl(.27, .27, .03, l.hairC, 0, HY + .17, -.02, 16).cyl(.18, .165, .3, l.hairC, 0, HY + .18, -.02, 14).cyl(.17, .17, .05, l.trim, 0, HY + .2, -.02, 14);
+    else hd.cyl(.4, .43, .03, l.hairC, 0, HY + .13, -.02, 18).cyl(.16, .235, .16, l.hairC, 0, HY + .15, -.02, 14, undefined, shade(l.hairC, -.05)).cyl(.238, .242, .045, '#C8553D', 0, HY + .155, -.02, 14);
+  }
   if (l.prop === 'camera') k.box(.24, .16, .12, '#17131F', 0, .93, .27).cyl(.055, .06, .1, '#4A4458', 0, .96, .37, 9, [Math.PI / 2, 0, 0]).box(.08, .04, .05, '#E9AE4E', 0, 1.09, .27);
   if (l.prop === 'cane') k.cyl(.018, .018, .8, '#6B4226', .36, 0, .16, 6).ball(.035, '#E9AE4E', .36, .81, .16);
   if (l.prop === 'balloon') k.cyl(.007, .007, 1.1, '#FFF6E3', .32, .75, 0, 4).ball(.23, '#C94C6E', .32, 2.05, 0, [1, 1.15, 1]);
@@ -55,7 +69,7 @@ export function buildFigure(l: Look): Figure {
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); const hip = skirt ? .8 : .57, seat = (q: Kit, y: number, at: number) => { const m = q.mesh(MAT, true, false); m.geometry.translate(0, -y, 0); m.position.y = at; return m; }; bodyG.position.y = hip; bodyG.add(seat(k, hip, 0)); const head = seat(hd, 1.2, 1.2 - hip); bodyG.add(head); const lower = skirt ? seat(lo, 0, 0) : undefined; if (lower) root.add(lower);
   const sleeve = l.outfit === 'saree' ? shade(l.trim, -.12) : l.main;
   const arm = (s: number) => {
-    const m = new Kit().cyl(.058, .05, .24, sleeve, 0, -.24, 0, 7).mesh(MAT, false, false), a = new Kit().cyl(.045, .038, .19, l.outfit === 'saree' || l.outfit === 'apron' ? l.skin : sleeve, 0, -.19, 0, 7).ball(.052, l.skin, 0, -.22, 0).ball(.046, sleeve, 0, 0, 0); if (skirt) a.cyl(.05, .05, .035, '#F2B33D', 0, -.16, 0, 7);
+    const m = new Kit().cyl(.058, .05, .24, sleeve, 0, -.24, 0, 7).mesh(MAT, false, false), a = new Kit().cyl(.045, .038, .19, ['saree', 'apron', 'tshirt', 'dress'].includes(l.outfit) ? l.skin : sleeve, 0, -.19, 0, 7).ball(.052, l.skin, 0, -.22, 0).ball(.046, sleeve, 0, 0, 0); if (skirt && l.outfit !== 'dress') a.cyl(.05, .05, .035, '#F2B33D', 0, -.16, 0, 7);
     const f = a.mesh(MAT, false, false); f.position.y = -.23; m.add(f); m.position.set(s * .2 * W, 1.15 - hip, 0); m.rotation.z = s * .16; bodyG.add(m); return [m, f]; };
   const [armL, foreL] = arm(-1), [armR, foreR] = arm(1), f: Figure = { root, bodyG, hip, head, lower, armL, armR, foreL, foreR, skirt, phase: Math.random() * 6 };
   if (!skirt) { const leg = (s: number) => { const m = new Kit().cyl(.075, .058, .5, l.bottom ?? (l.outfit === 'suit' ? dark : l.outfit === 'apron' ? '#3A3348' : '#FBF1DC'), 0, -.52, 0, 7).box(.1, .07, .19, l.outfit === 'suit' ? '#1B1220' : '#8A4B2A', 0, -.57, .035).mesh(MAT, false, false); m.position.set(s * .09, .57, 0); root.add(m); return m; }; f.legL = leg(-1); f.legR = leg(1); }

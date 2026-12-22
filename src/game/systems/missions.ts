@@ -4,7 +4,9 @@ import { PROFILE } from '../config/npcProfiles';
 import { dist } from '../core/collision';
 import type { Mission, Quest, Vec, World } from '../core/types';
 import { gathered } from '../ai/fsm';
-import { L } from '../ai/memory';
+import { L, tr } from '../ai/memory';
+import { cur, type Skin } from '../config/worlds';
+import { TASKS, taskOf } from '../config/tasks';
 import { chugli } from './familyChat';
 import { changeReputation } from './interactions';
 
@@ -16,7 +18,17 @@ export const MISSION_DEFS: { id: string; title: [string, string]; deps: string[]
   { id: 'M05', title: ['Eat dinner', 'Shaadi ka khaana khao'], deps: [], flags: [] },
   { id: 'M06', title: ['Say goodbye', 'Mummy-Papa ko bye bolo'], deps: ['M01', 'M02', 'M03', 'M04', 'M05'], flags: ['mom', 'dad'] },
 ];
-export const makeMissions = (lang: World['lang'] = 'en'): Mission[] => MISSION_DEFS.map(d => ({ id: d.id, title: L({ lang }, ...d.title), deps: d.deps, stage: 0, flags: Object.fromEntries(d.flags.map(f => [f, false])), state: d.deps.length ? 'locked' : 'available', completedAt: null }));
+export const missionTitle = (d: { id: string; title: [string, string] }) => cur.missions[d.id] ?? d.title;
+/** This world's checklist: a mix of classic tasks and its own, then goodbye. */
+export function missionList(): { id: string; title: [string, string]; deps: string[]; flags: string[] }[] {
+  const ids = TASKS[cur.id].map(x => typeof x === 'string' ? x : x.id);
+  return [...TASKS[cur.id].map(x => typeof x === 'string' ? MISSION_DEFS.find(d => d.id === x)! : { id: x.id, title: x.title, deps: [], flags: [...(x.spots ?? []).map((_, i) => 's' + i), ...Object.keys(x.who ?? {}), ...(x.end ? ['end'] : [])] }), { ...MISSION_DEFS[5], deps: ids }];
+}
+export const task = (id: string) => taskOf(cur.id, id);
+/** Spots that can be used right now. */
+export function openSpots(m: Mission) { const t = task(m.id); if (!t?.spots) return []; const l = t.spots.map(([x, z], i) => ({ x, z, flag: 's' + i })).filter(s => m.flags[s.flag] === false); return t.order ? l.slice(0, 1) : l; }
+export const readyToEnd = (m: Mission) => !!task(m.id)?.end && m.flags.end === false && Object.entries(m.flags).every(([k, v]) => v || k === 'end');
+export const makeMissions = (lang: World['lang'] = 'en'): Mission[] => missionList().map(d => ({ id: d.id, title: L({ lang }, ...missionTitle(d)), deps: d.deps, stage: 0, flags: Object.fromEntries(d.flags.map(f => [f, false])), state: d.deps.length ? 'locked' : 'available', completedAt: null }));
 export const M = (w: World, id: string) => w.missions.find(m => m.id === id)!;
 export const done = (w: World, id: string) => M(w, id)?.state === 'completed';
 export const open = (w: World, id: string) => { const m = M(w, id); return !!m && m.state !== 'completed' && m.state !== 'locked'; };
@@ -33,7 +45,7 @@ export function complete(w: World, id: string, rep: number) {
 export function setFlag(w: World, id: string, flag: string) {
   const m = M(w, id); if (!m || m.state === 'completed' || m.state === 'locked' || m.flags[flag] !== false) return;
   m.flags[flag] = true; m.state = 'active'; w.events.push({ type: 'TASK_UPDATED', id, done: false, text: m.title });
-  if (id !== 'M04' && Object.values(m.flags).every(Boolean)) complete(w, id, id === 'M02' ? BAL.mission.elders : BAL.mission.goodbyeR);
+  if (id !== 'M04' && Object.values(m.flags).every(Boolean)) complete(w, id, id === 'M06' ? BAL.mission.goodbyeR : BAL.mission.elders);
 }
 export function offerPhoto(w: World) { const m = M(w, 'M04'); if (m && m.stage === 0 && m.state === 'available') { m.stage = 1; m.state = 'active'; w.events.push({ type: 'TASK_UPDATED', id: 'M04', done: false, text: m.title }); } }
 export function invite(w: World, id: string) {
@@ -54,7 +66,7 @@ export const QUESTS: Record<Quest['id'], { title: [string, string]; r: number }>
 };
 /** A shaadi ritual out in the new areas first, then a favour around the hall. */
 export function makeQuests(w: World): Quest[] {
-  return [w.rng.pick(['joota', 'mehndi', 'phool'] as const), w.rng.pick(['toy', 'chai', 'phone', 'dance', 'photohelp'] as const)].map(id => ({ id, title: L(w, ...QUESTS[id].title), stage: 0, progress: 0, state: 'hidden', spot: id === 'toy' ? w.rng.pick(TOY_SPOTS) : id === 'phone' ? w.rng.pick(PHONE_SPOTS) : id === 'joota' ? w.rng.pick(JOOTA_SPOTS) : undefined }));
+  return [w.rng.pick(['joota', 'mehndi', 'phool'] as const), w.rng.pick(['toy', 'chai', 'phone', 'dance', 'photohelp'] as const)].map(id => ({ id, title: L(w, ...(SKIN[id]?.().title ?? QUESTS[id].title)), stage: 0, progress: 0, state: 'hidden', spot: id === 'toy' ? w.rng.pick(TOY_SPOTS) : id === 'phone' ? w.rng.pick(PHONE_SPOTS) : id === 'joota' ? w.rng.pick(JOOTA_SPOTS) : undefined }));
 }
 const ASK: Record<Quest['id'], [string, string, string]> = {
   toy: ['ish', 'Ish: "I lost my elephant on the dance floor. HELP."', 'Ish: "Mera haathi dance floor par kho gaya! HELP!"'], chai: ['nana', 'Nana would love a chai, if you pass the cart.', 'Nana: "Beta, ek adrak wali chai mil jaaye toh..."'],
@@ -62,7 +74,8 @@ const ASK: Record<Quest['id'], [string, string, string]> = {
   photohelp: ['kabir', 'Kabir: "Can you get Neel to the stage too?"', 'Kabir: "Neel ko bhi stage par bhej do, please!"'], joota: ['riya', 'Riya: "Joota chupai time! The groom\'s shoes are by the mandap. Grab them!"', 'Riya: "Joota chupai! Jeeju ke joote mandap ke paas hain. Chupke se uthao!"'],
   mehndi: ['shabnam', 'Shabnam Didi: "Everyone has mehndi except you. Come!"', 'Shabnam Didi: "Sabki mehndi ho gayi, bas tum bache ho. Aa jao!"'], phool: ['pandit', 'Pandit ji: "The pheras are starting. We need petals at the mandap!"', 'Pandit ji: "Phere shuru ho rahe hain. Mandap par phool barsaiye!"'],
 };
-export function startQuest(w: World) { const q = w.quests.find(q => q.state === 'hidden'); if (!q) return; q.state = 'active'; w.events.push({ type: 'WORLD_EVENT', id: 'quest', text: L(w, ASK[q.id][1], ASK[q.id][2]), from: ASK[q.id][0], tone: 'info' }); }
+const SKIN: Partial<Record<Quest['id'], () => Skin>> = { joota: () => cur.steal, mehndi: () => cur.craft, phool: () => cur.shower };
+export function startQuest(w: World) { const q = w.quests.find(q => q.state === 'hidden'); if (!q) return; q.state = 'active'; w.events.push({ type: 'WORLD_EVENT', id: 'quest', text: SKIN[q.id] ? L(w, ...SKIN[q.id]!().ask) : L(w, ASK[q.id][1], ASK[q.id][2]), from: ASK[q.id][0], tone: 'info' }); }
 export const quest = (w: World, id: Quest['id']) => w.quests.find(q => q.id === id && q.state === 'active');
 export function finishQuest(w: World, id: Quest['id']) { const q = quest(w, id); if (!q) return; q.state = 'completed'; changeReputation(w, QUESTS[id].r); w.events.push({ type: 'TASK_UPDATED', id, done: true, text: q.title }); }
 
@@ -73,8 +86,13 @@ export function nextStep(w: World, m: Mission): { text: string; targets: Target[
   if (m.state === 'completed') return { text: L(w, 'Done', 'Ho gaya'), targets: [] };
   if (m.state === 'locked') return { text: L(w, 'Unlocks when the other five are done', 'Pehle baaki paanch kaam karo'), targets: [] };
   const left = Object.keys(m.flags).filter(f => !m.flags[f]);
+  const own = task(m.id); if (own) {
+    if (readyToEnd(m)) { const e = own.end!; return { text: tr(w, e.step), targets: [e.npc ? at(e.npc) : pt({ x: e.at![0], z: e.at![1] }, e.label)] }; }
+    const all = Object.keys(m.flags).filter(f => f !== 'end'), who = left.filter(f => f !== 'end' && w.byId[f]), n = all.filter(f => m.flags[f]).length;
+    return { text: tr(w, own.step).replace('{n}', String(n)).replace('{m}', String(all.length)).replace('{who}', who.map(l => PROFILE[l].name).join(L(w, ' and ', ' aur '))), targets: who.length ? who.map(at) : openSpots(m).map(s => pt(s, own.label)) };
+  }
   switch (m.id) {
-    case 'M01': return { text: L(w, 'Take it to the shagun counter', 'Shagun counter par de do'), targets: [pt(ANCHORS.gift, 'Shagun counter')] };
+    case 'M01': return { text: L(w, 'Take it to the shagun counter', 'Shagun counter par de do'), targets: [pt(ANCHORS.gift, cur.counter)] };
     case 'M02': return { text: L(w, `Touch ${left.map(l => PROFILE[l].name).join(' and ')}'s feet in the baithak`, `Baithak mein ${left.map(l => PROFILE[l].name).join(' aur ')} ke pair chhuo`), targets: left.map(at) };
     case 'M03': return { text: L(w, 'Anika and Vikram are on the stage', 'Anika aur Vikram stage par baithe hain'), targets: [at('bride')] };
     case 'M04': if (m.stage === 0) return { text: L(w, 'Ask Kabir, the photographer', 'Photographer Kabir se baat karo'), targets: [at('kabir')] };
@@ -92,9 +110,9 @@ export function questStep(w: World, q: Quest): { text: string; targets: Target[]
     case 'phone': return w.carrying.phone ? { text: L(w, 'Return it to Arjun', 'Arjun ko lauta do'), targets: [at('arjun')] } : { text: L(w, 'Baithak or garden', 'Baithak ya garden mein dekho'), targets: [pt(q.spot!, 'Phone')] };
     case 'chai': return w.carrying.tea ? { text: L(w, 'Deliver it warm', 'Garam garam pahunchao'), targets: [at('nana')] } : { text: L(w, 'Pick one up at the chai cart', 'Chai cart se le lo'), targets: [pt(ANCHORS.chai, 'Chai')] };
     case 'dance': return { text: L(w, `${Math.min(5, Math.floor(q.progress))} of 5 seconds danced`, `${Math.min(5, Math.floor(q.progress))}/5 second naach liye`), targets: [pt(ANCHORS.hall, 'Dance')] };
-    case 'joota': return w.carrying.joota ? { text: L(w, 'Slip them to Riya', 'Chupke se Riya ko de do'), targets: [at('riya')] } : { text: L(w, 'Near the mandap. Act natural', 'Mandap ke paas. Normal dikho'), targets: [pt(q.spot!, 'Joote')] };
-    case 'mehndi': return { text: L(w, 'Mehndi corner, east side', 'Mehndi corner mein Shabnam Didi'), targets: [pt(ANCHORS.mehndi, 'Mehndi')] };
-    case 'phool': return { text: L(w, 'Stand in front of the mandap', 'Mandap ke saamne jao'), targets: [pt(ANCHORS.mandap, 'Mandap')] };
+    case 'joota': return w.carrying.joota ? { text: L(w, 'Hand over to Riya, quietly', 'Chupke se Riya ko de do'), targets: [at('riya')] } : { text: tr(w, cur.steal.go), targets: [pt(q.spot!, cur.steal.label)] };
+    case 'mehndi': return { text: tr(w, cur.craft.go), targets: [pt(ANCHORS.mehndi, cur.craft.label)] };
+    case 'phool': return { text: tr(w, cur.shower.go), targets: [pt(ANCHORS.mandap, cur.shower.label)] };
     case 'photohelp': return w.byId.neel.invited ? { text: L(w, 'Neel is on his way', 'Neel raaste mein hai'), targets: [] } : { text: L(w, 'Talk to Neel', 'Neel se baat karo'), targets: [at('neel')] };
   }
 }

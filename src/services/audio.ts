@@ -1,3 +1,4 @@
+import type { WorldId } from '../game/config/worlds';
 import { playStep, stepLen, type Band } from './music';
 /** Everything is synthesised here: no audio files, no licences. Starts only after a user gesture. */
 let ac: AudioContext | null = null, music: GainNode, sfx: GainNode, crowd: GainNode, noise: AudioBuffer, timer = 0, step = 0, nextT = 0, lively = false; let vol = { music: .5, sfx: .8, mute: false };
@@ -12,7 +13,10 @@ function tone(f: number, t: number, d: number, g: number, type: OscillatorType, 
 function hiss(t: number, d: number, g: number, fr: number, out: AudioNode) { const s = ac!.createBufferSource(), f = ac!.createBiquadFilter(), a = ac!.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = fr; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(a).connect(out); s.start(t, Math.random()); s.stop(t + d); }
 let band: Band | null = null;
 function sched() { if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime - .5) nextT = ac.currentTime + .05; band ??= { ctx: ac, out: music, noise, last: 0 };
-  while (nextT < ac.currentTime + .2) { playStep(band, step++, nextT, lively); nextT += stepLen(lively); } }
+  while (nextT < ac.currentTime + .2) { playStep(band, step++, nextT, lively, style); nextT += stepLen(lively, style); } }
+let style: WorldId = 'wedding';
+/** Each world has its own band. A change starts that world's tune from the top. */
+export const setStyle = (w: WorldId) => { if (w === style) return; style = w; step = 0; if (band) band.last = 0; };
 export const setLively = (b: boolean) => { lively = b; };
 export function suspend(b: boolean) { if (ac) void (b ? ac.suspend() : ac.resume()); }
 export type Sfx = 'tap' | 'notice' | 'good' | 'done' | 'bad' | 'shutter' | 'warn' | 'win' | 'lose' | 'pick' | 'sip';
