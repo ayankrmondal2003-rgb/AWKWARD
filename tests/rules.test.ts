@@ -13,6 +13,8 @@ import { changeEnergy, choose, closePolitely, costOf, interactables, optionsFor,
 import { M, complete, invite, missing, offerPhoto, photoReady, setFlag } from '../src/game/systems/missions';
 import { finish, scoreOf, tierOf } from '../src/game/systems/scoring';
 import { adaptation, defaults, record, sanitize } from '../src/game/systems/persistence';
+import { bestKey } from '../src/game/systems/persistence';
+import { chugli } from '../src/game/systems/familyChat';
 import type { Input, World } from '../src/game/core/types';
 const still: Input = { mx: 0, mz: 0, sprint: false }, mk = (seed = 1): World => { const w = createWorld({ seed, mode: 'wedding' }); begin(w); return w; };
 const run = (w: World, s: number, i: Input = still) => { for (let k = 0; k < Math.round(s / BAL.step); k++) tick(w, i); };
@@ -50,6 +52,26 @@ describe('missions', () => {
   it('goodbye unlocks only after M01-M05, rewards never repeat', () => { const w = mk(); expect(complete(w, 'M06', 6)).toBe(false); for (const m of ['M01', 'M02', 'M03', 'M04']) complete(w, m, 0); expect(M(w, 'M06').state).toBe('locked'); complete(w, 'M05', 4); expect(M(w, 'M06').state).toBe('available'); expect(complete(w, 'M05', 4)).toBe(false); expect(w.player.reputation).toBe(64); setFlag(w, 'M06', 'mom'); expect(M(w, 'M06').state).toBe('active'); setFlag(w, 'M06', 'dad'); expect(M(w, 'M06').state).toBe('completed'); });
   it('photo guests physically walk to the stage', () => { const w = mk(4); w.byId.dad.x = 26; w.byId.dad.z = 13; expect(optionsFor(w, w.byId.dad).some(o => o.action === 'invite')).toBe(false); offerPhoto(w); expect(optionsFor(w, w.byId.dad)[0].action).toBe('invite'); invite(w, 'dad'); invite(w, 'riya'); expect(photoReady(w)).toBe(false); let last = { x: w.byId.dad.x, z: w.byId.dad.z }, jump = 0; for (let i = 0; i < 30 * 28; i++) { tick(w, still); jump = Math.max(jump, dist(last, w.byId.dad)); last = { x: w.byId.dad.x, z: w.byId.dad.z }; } expect(photoReady(w)).toBe(true); expect(jump).toBeLessThan(.3); });
   it('gate explains what is missing, including the reputation gate', () => { const w = mk(); w.player.x = ANCHORS.exit.x; w.player.z = ANCHORS.exit.z - .4; interactables(w).find(i => i.key === 'exit')!.run(); expect(w.phase).toBe('playing'); expect(missing(w)).toHaveLength(6); for (const m of w.missions) { m.state = 'completed'; } w.player.reputation = 39; expect(missing(w)[0]).toContain('Repair relationships first'); interactables(w).find(i => i.key === 'exit')!.run(); expect(w.phase).toBe('playing'); w.player.reputation = 40; interactables(w)[0].run(); expect(w.phase).toBe('won'); });
+});
+describe('phone, chugli and difficulty', () => {
+  const chats = (w: World) => w.events.filter(e => e.type === 'CHAT') as { from: string; text: string }[];
+  it('ignoring someone lands in the family group, and one sorry fixes it once', () => {
+    const w = createWorld({ seed: 3, mode: 'wedding', lang: 'hinglish', name: 'Chintu' }); begin(w); w.npcs.forEach(n => n.cooldownUntil = 1e9); w.hail = { npcId: 'meera', t: 0 }; run(w, 4.1); expect(chats(w)[0].from).toBe('meera'); expect(chats(w)[0].text).toContain('Chintu'); run(w, 3); expect(chats(w).length).toBe(2);
+    const r = w.player.reputation; tick(w, { ...still, sorry: true }); expect(w.player.reputation).toBe(r + 2); tick(w, { ...still, sorry: true }); expect(w.player.reputation).toBe(r + 2); run(w, 2); expect(chats(w).filter(c => c.from === 'meera').length).toBe(2);
+  });
+  it('a quick look at the phone is free, staring costs reputation, putting it away stops it', () => {
+    const w = mk(); w.npcs.forEach(n => n.cooldownUntil = 1e9); const ph = { ...still, phone: true }; run(w, 6.5, ph); expect(w.player.reputation).toBe(60); run(w, 6, ph); const r = w.player.reputation; expect(r).toBeLessThan(59); expect(r).toBeGreaterThan(54); expect(chats(w).length).toBe(1); run(w, 5); expect(w.player.reputation).toBe(r); expect(w.player.phone).toBe(false);
+  });
+  it('difficulty changes time, patience and the exit bar; daily is the same for everyone', () => {
+    const [e, m, h] = (['easy', 'medium', 'hard'] as const).map(diff => createWorld({ seed: 1, mode: 'wedding', diff })); expect(e.remaining).toBeGreaterThan(m.remaining); expect(h.remaining).toBeLessThan(m.remaining); expect(m.remaining).toBe(300); expect([e.d.exit, m.d.exit, h.d.exit]).toEqual([30, 40, 60]); expect(createWorld({ seed: 1, mode: 'daily', diff: 'hard' }).diff).toBe('medium');
+    expect(optionsFor(h, h.byId.meera).find(o => o.action === 'long')!.e).toBeGreaterThan(optionsFor(m, m.byId.meera).find(o => o.action === 'long')!.e);
+  });
+  it('bests are separate per difficulty and looks survive a save', () => {
+    const s = defaults(), w = createWorld({ seed: 1, mode: 'speedrun', diff: 'hard' }); begin(w); w.elapsed = 90; finish(w, true, 'left'); expect(record(s, w, '2026-12-22')).toBe(true); expect(s.bestTime).toBeNull(); expect(s.best[bestKey('speedrun', 'hard')]).toBe(90);
+    s.look = { outfit: 'saree', main: '#123456', trim: '#ffffff', skin: '#7D4B2C', hair: 'braid', hairC: '#20130F', bottom: '#33303F', scale: 1.08, wide: 1, glasses: true }; s.name = 'Chintu'; const t = sanitize(JSON.parse(JSON.stringify(s))); expect(t.look).toEqual(s.look); expect(t.name).toBe('Chintu'); expect(t.best['speedrun:hard']).toBe(90);
+    expect(sanitize({ version: 1, name: '<img src=x>', look: { outfit: 'spacesuit', main: 'red;}', scale: 99 } })).toMatchObject({ name: 'img srcx', look: { outfit: 'kurta', main: '#14A38B', scale: 1 } });
+  });
+  it('chugli never comes from the person being talked about twice in one go', () => { for (let i = 0; i < 9; i++) { const w = mk(i); chugli(w, w.byId.dev); chugli(w, w.byId.dev); expect(w.chatQueue.every(c => c.from !== 'dev')).toBe(true); } });
 });
 describe('shaadi rituals', () => {
   const act = (w: World, key: string, at: { x: number; z: number }) => { w.player.x = at.x; w.player.z = at.z; const i = interactables(w).find(i => i.key === key); expect(i, key).toBeTruthy(); i!.run(); w.npcs.forEach(n => n.cooldownUntil = 1e9); run(w, 4.2); };

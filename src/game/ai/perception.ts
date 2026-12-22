@@ -20,7 +20,7 @@ export function perceive(w: World, n: Npc, dt: number) {
     n.lastSeen = { x: p.x, z: p.z, t: w.elapsed }; n.seenFor += dt;
     if (p.sprinting) {
       if (n.sprintId !== p.sprintId) { n.sprintId = p.sprintId; n.sprintGain = 0; }
-      const add = Math.min(BAL.suspicion.sprintPerSec * dt, BAL.suspicion.sprintCap - n.sprintGain);
+      const add = Math.min(BAL.suspicion.sprintPerSec * w.d.notice * dt, BAL.suspicion.sprintCap - n.sprintGain);
       if (add > 0) { n.sprintGain += add; addSuspicion(w, n, add); if (n.sprintGain > 4 && n.sprintGain - add <= 4) { remember(n, { type: 'sprint', t: w.elapsed, source: 'self' }); w.events.push({ type: 'NPC_NOTICED', npcId: n.id, reason: 'sprint' }); } }
     }
   }

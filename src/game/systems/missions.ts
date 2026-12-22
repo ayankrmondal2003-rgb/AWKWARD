@@ -5,6 +5,7 @@ import { dist } from '../core/collision';
 import type { Mission, Quest, Vec, World } from '../core/types';
 import { gathered } from '../ai/fsm';
 import { L } from '../ai/memory';
+import { chugli } from './familyChat';
 import { changeReputation } from './interactions';
 
 export const MISSION_DEFS: { id: string; title: [string, string]; deps: string[]; flags: string[] }[] = [
@@ -103,7 +104,7 @@ export function allTargets(w: World): Target[] {
   return [...w.missions.flatMap(m => nextStep(w, m).targets), ...w.quests.filter(q => q.state === 'active').flatMap(q => questStep(w, q).targets)];
 }
 export function missing(w: World): string[] {
-  const out = w.missions.filter(m => m.state !== 'completed').map(m => m.title); if (w.player.reputation < BAL.exitReputation) out.push(L(w, `Repair relationships first (reputation ${Math.round(w.player.reputation)} of ${BAL.exitReputation})`, `Pehle rishte sudhaaro (izzat ${Math.round(w.player.reputation)}/${BAL.exitReputation})`)); return out;
+  const out = w.missions.filter(m => m.state !== 'completed').map(m => m.title); if (w.player.reputation < w.d.exit) out.push(L(w, `Repair relationships first (reputation ${Math.round(w.player.reputation)} of ${w.d.exit})`, `Pehle rishte sudhaaro (izzat ${Math.round(w.player.reputation)}/${w.d.exit})`)); return out;
 }
 /** Social Survival: small obligations keep arriving, each with a deadline. */
 export function stepDuties(w: World, dt: number, dancing: boolean) {
@@ -114,7 +115,7 @@ export function stepDuties(w: World, dt: number, dancing: boolean) {
   }
   for (const d of [...w.duties]) {
     if (d.kind === 'dance' && dancing) { d.progress += dt; if (d.progress >= 4) finishDuty(w, d.id); }
-    if (w.elapsed > d.deadline) { w.duties = w.duties.filter(o => o !== d); w.stats.missed++; w.player.energy = Math.max(0, w.player.energy - S.miss); changeReputation(w, -4); w.events.push({ type: 'WORLD_EVENT', id: 'missed', text: d.kind === 'dance' ? L(w, 'You skipped the dance. People noticed.', 'Naache nahi tum! Sabne notice kiya.') : L(w, `${PROFILE[d.npcId!].name} gave up waiting for you.`, `${PROFILE[d.npcId!].name} wait karke chale gaye. Naraz hain.`), tone: 'bad' }); }
+    if (w.elapsed > d.deadline) { w.duties = w.duties.filter(o => o !== d); w.stats.missed++; w.player.energy = Math.max(0, w.player.energy - S.miss); changeReputation(w, -4); if (d.npcId) chugli(w, w.byId[d.npcId]); w.events.push({ type: 'WORLD_EVENT', id: 'missed', text: d.kind === 'dance' ? L(w, 'You skipped the dance. People noticed.', 'Naache nahi tum! Sabne notice kiya.') : L(w, `${PROFILE[d.npcId!].name} gave up waiting for you.`, `${PROFILE[d.npcId!].name} wait karke chale gaye. Naraz hain.`), tone: 'bad' }); }
   }
 }
 export function finishDuty(w: World, id: number) { const d = w.duties.find(d => d.id === id); if (!d) return; w.duties = w.duties.filter(o => o !== d); w.stats.duties++; w.player.energy = Math.min(100, w.player.energy + BAL.survival.reward); w.events.push({ type: 'TASK_UPDATED', id: 'duty', done: true, text: d.kind === 'dance' ? L(w, 'Danced', 'Naach liye') : L(w, `Met ${PROFILE[d.npcId!].name}`, `${PROFILE[d.npcId!].name} se mil liye`) }); }

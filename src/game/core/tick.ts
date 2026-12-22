@@ -1,5 +1,6 @@
 import { BAL } from '../config/balance';
 import { ZONES, inRect, zoneAt } from '../config/venue';
+import { sorry, stepChat, stepPhone } from '../systems/familyChat';
 import { stepDirector } from '../ai/director';
 import { onDanceFloor, separate, stepHail, stepNpc } from '../ai/fsm';
 import { L } from '../ai/memory';
@@ -18,9 +19,10 @@ export function tick(w: World, inp: Input, dt: number = BAL.step) {
   w.elapsed += dt; w.remaining -= dt;
   for (const s of BAL.time.warn) if (w.remaining <= s && !w.warned.includes(s)) { w.warned.push(s); w.events.push({ type: 'WORLD_EVENT', id: 'time', text: s === 60 ? L(w, 'One minute left.', 'Bas ek minute bacha hai!') : L(w, 'Fifteen seconds!', 'Pandrah second! Bhaago!'), tone: 'bad' }); }
   const zone = zoneAt(p); let drain = zone && ZONES[zone].busy ? BAL.energy.busyDrain : 0; if (w.mode === 'survival') drain += S.drain + w.elapsed * S.ramp; if (p.sprinting && p.moving) drain += BAL.energy.sprintDrain;
-  p.energy = Math.max(0, p.energy - drain * dt);
+  p.energy = Math.max(0, p.energy - drain * w.d.drain * dt);
   if (p.energy <= 0) return finish(w, false, 'energy'); if (w.remaining <= 0) { w.remaining = 0; return finish(w, false, 'time'); }
 
+  if (inp.sorry) sorry(w); stepPhone(w, !!inp.phone && !w.encounter && !w.action, dt); stepChat(w);
   if (inp.cancel) { if (w.action) w.action = null; else closePolitely(w); }
   if (w.encounter) { if (inp.choice !== undefined) choose(w, inp.choice); p.moving = p.sprinting = false; p.restFor = 0; const n = w.byId[w.encounter.npcId]; p.facing = Math.atan2(n.z - p.z, n.x - p.x); stepEncounter(w, dt); }
   else if (w.action) { p.moving = p.sprinting = false; p.restFor = 0; w.action.t += dt; if (w.action.t >= w.action.dur) { const a = w.action; w.action = null; a.done(); } }

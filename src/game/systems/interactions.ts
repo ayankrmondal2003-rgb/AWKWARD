@@ -11,13 +11,13 @@ import { finish } from './scoring';
 export function changeEnergy(w: World, v: number) { const o = w.player.energy; w.player.energy = clamp(o + v, 0, 100); if (Math.abs(v) >= 1 && w.player.energy !== o) w.events.push({ type: 'METRIC_CHANGED', metric: 'energy', delta: Math.round(w.player.energy - o) }); }
 export function changeReputation(w: World, v: number) { const o = w.player.reputation; w.player.reputation = clamp(o + v, 0, 100); if (w.player.reputation !== o) w.events.push({ type: 'METRIC_CHANGED', metric: 'reputation', delta: w.player.reputation - o }); }
 
-export function costOf(n: Npc, a: ActionId) {
+export function costOf(n: Npc, a: ActionId, k = 1) {
   const b = BAL.actions[a], p = n.profile; let e: number = b.e, r: number = b.r; if (a === 'long') e = Math.max(0, Math.round(e * BAL.longMult[p.persona]));
-  if (r > 0 && p.affectionate) r += BAL.affectionateBonus; return { e, r, s: b.s as number, dur: b.dur as number };
+  e = Math.round(e * k); if (r > 0 && p.affectionate) r += BAL.affectionateBonus; return { e, r, s: b.s as number, dur: b.dur as number };
 }
 const TAG: Record<ActionId, [string, string]> = { brief: ['Brief', 'Chhota jawab'], long: ['Long chat', 'Lambi gupshup'], boundary: ['Boundary', 'Pyaar se mana'], help: ['Redirect', 'Baat ghumao'], invite: ['Invite', 'Bulao'], remind: ['Remind', 'Yaad dilao'], congratulate: ['Congratulate', 'Badhai'], goodbye: ['Goodbye', 'Bye bolo'], give: ['Give', 'De do'], photo: ['Photo', 'Photo'] };
 export function optionsFor(w: World, n: Npc): Option[] {
-  const out: Option[] = [], add = (action: ActionId, label?: string, extra: Partial<Option> = {}) => out.push({ action, label: label ?? tr(w, w.rng.pick(CHOICES[action])), tag: tr(w, TAG[action]), ...costOf(n, action), ...extra });
+  const out: Option[] = [], add = (action: ActionId, label?: string, extra: Partial<Option> = {}) => out.push({ action, label: label ?? tr(w, w.rng.pick(CHOICES[action])), tag: tr(w, TAG[action]), ...costOf(n, action, w.d.cost), ...extra });
   const m4 = open(w, 'M04') ? M(w, 'M04') : null, isGuest = n.id === 'dad' || n.id === 'riya';
   if (open(w, 'M06') && M(w, 'M06').flags[n.id] === false) add('goodbye');
   else if ((n.id === 'bride' || n.id === 'groom') && open(w, 'M03')) add('congratulate');
@@ -30,7 +30,7 @@ export function optionsFor(w: World, n: Npc): Option[] {
   else if (isGuest && m4 && m4.stage > 0 && !n.invited) add('invite');
   else if (isGuest && m4 && n.invited && !photoReady(w) && w.elapsed - n.invitedAt > BAL.mission.reminder) add('remind');
   else if (n.id === 'neel' && quest(w, 'photohelp') && !n.invited) add('invite');
-  add('brief', (n.id === 'nani' || n.id === 'nana') && open(w, 'M02') && !M(w, 'M02').flags[n.id] ? tr(w, PRANAM) : undefined); add('long'); add('boundary');
+  const bow = (n.id === 'nani' || n.id === 'nana') && open(w, 'M02') && !M(w, 'M02').flags[n.id]; add('brief', bow ? tr(w, PRANAM) : undefined, bow ? { pose: 'pranam' } : {}); add('long'); add('boundary');
   if (out.length < 4) {
     const need = m4 && m4.stage > 0 && !w.helped && BAL.mission.helpers.includes(n.id) ? ['dad', 'riya'].find(i => !w.byId[i].invited) : undefined;
     if (need && n.id !== 'kabir') add('help', need === 'dad' ? T(w, 'Could you send Papa to the stage?', 'Papa ko stage par bhej doge, please?') : T(w, 'Could you send Riya to the stage?', 'Riya ko stage par bhej doge, please?'), { tag: T(w, 'Ask for help', 'Madad maango'), give: 'send:' + need }); else add('help');
@@ -44,7 +44,7 @@ export function startEncounter(w: World, n: Npc, forced: boolean) {
 }
 export function choose(w: World, i: number) { const e = w.encounter; if (e && e.selected < 0 && e.options[i]) { e.selected = i; e.elapsed = 0; } }
 export function closePolitely(w: World) {
-  if (w.hail && !w.encounter) { const n = w.byId[w.hail.npcId]; w.hail = null; resolve(w, n, { action: 'boundary', label: '', tag: '', ...costOf(n, 'boundary') }); return; }
+  if (w.hail && !w.encounter) { const n = w.byId[w.hail.npcId]; w.hail = null; resolve(w, n, { action: 'boundary', label: '', tag: '', ...costOf(n, 'boundary', w.d.cost) }); return; }
   const e = w.encounter; if (!e || e.selected >= 0) return; choose(w, e.options.findIndex(o => o.action === 'boundary'));
 }
 export function stepEncounter(w: World, dt: number) { const e = w.encounter; if (!e) return; e.elapsed += dt; if (e.selected >= 0 && e.elapsed >= e.options[e.selected].dur) { const o = e.options[e.selected], n = w.byId[e.npcId]; w.encounter = null; resolve(w, n, o, e.forced); } }
@@ -58,7 +58,7 @@ export function resolve(w: World, n: Npc, o: Option, forced = true) {
   n.suspicion = clamp(n.suspicion + o.s, 0, 100); n.respectful = true; n.seenFor = 0; n.mood = clamp(n.mood + (a === 'boundary' ? 0 : .2), -1, 1);
   w.stats.talks++; if (persistent) w.stats.persistentTalks++; if (a === 'boundary') w.stats.boundaries.add(n.id); if (a === 'long') w.stats.longs++; if (a === 'brief') w.stats.briefs++;
   remember(n, { type: a === 'boundary' ? 'boundary' : a === 'long' ? 'long' : 'brief', t: w.elapsed, source: 'self' });
-  n.cooldownUntil = w.elapsed + (a === 'boundary' ? BAL.social.boundaryCooldown : BAL.social.cooldown); w.globalCooldown = w.elapsed + (forced ? BAL.social.globalBuffer : BAL.social.voluntaryBuffer);
+  n.cooldownUntil = w.elapsed + (a === 'boundary' ? BAL.social.boundaryCooldown : BAL.social.cooldown) * w.d.cooldown; w.globalCooldown = w.elapsed + (forced ? BAL.social.globalBuffer : BAL.social.voluntaryBuffer);
   const text = w.aiReactions?.[a] ?? reactionLine(w, n, a), ai = !!w.aiReactions?.[a]; w.aiReactions = null; say(w, n, text, 3.2); w.events.push({ type: 'ENCOUNTER_RESOLVE', npcId: n.id, action: a, text, ai });
   idle(w, n, a === 'help' && !o.give ? 0 : 1.2);
   if (w.missions.length) {

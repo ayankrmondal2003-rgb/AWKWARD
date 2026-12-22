@@ -1,4 +1,5 @@
 import '@fontsource/rozha-one/latin-400.css'; import '@fontsource/hind/latin-500.css'; import '@fontsource/hind/latin-600.css'; import '@fontsource/hind/latin-700.css';
+import '@fontsource/lilita-one/latin-400.css';
 import './ui/style.css';
 import { unreachable } from './game/core/createWorld';
 import { load } from './game/systems/persistence';

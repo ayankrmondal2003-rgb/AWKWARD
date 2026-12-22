@@ -6,6 +6,7 @@ import { findPath } from './pathfinding';
 import { best, scoreGoals } from './utility';
 import { addSuspicion } from './perception';
 import { L, gossip, hailLine, remember, say } from './memory';
+import { chugli } from '../systems/familyChat';
 import { changeReputation } from '../systems/interactions';
 
 const pointIn = (w: World, r: Rect): Vec => { for (let i = 0; i < 20; i++) { const p = { x: w.rng.range(r.x0 + .4, r.x1 - .4), z: w.rng.range(r.z0 + .4, r.z1 - .4) }; if (!hits(p.x, p.z, .4)) return p; } return { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 }; };
@@ -72,9 +73,9 @@ export function stepNpc(w: World, n: Npc, dt: number) {
         for (const o of w.npcs) if (o.profile.persona === 'persistent') o.cooldownUntil = Math.max(o.cooldownUntil, w.elapsed + 12);
         w.events.push({ type: 'WORLD_EVENT', id: 'support', text: L(w, `${pr.name} is covering for you. Find somewhere quiet.`, `${pr.name} sambhaal lenge. Tum koi shaant jagah dhoondho.`), from: n.id, tone: 'good' }); return idle(w, n, 3);
       }
-      n.fsm = 'hail'; n.path = []; w.hail = { npcId: n.id, t: 0 }; w.stats.forced++; say(w, n, hailLine(w), BAL.ignore.seconds, 'alert'); return;
+      n.fsm = 'hail'; n.path = []; w.hail = { npcId: n.id, t: 0 }; w.stats.forced++; say(w, n, hailLine(w), w.d.hail, 'alert'); return;
     }
-    walk(w, n, BAL.ai.approachSpeed, dt); return;
+    walk(w, n, BAL.ai.approachSpeed * w.d.speed, dt); return;
   }
   if (w.elapsed >= n.thinkAt) {
     n.thinkAt = w.elapsed + BAL.ai.think;
@@ -106,8 +107,8 @@ function decide2(w: World, n: Npc, g: 'approach' | 'support') { n.approachStart 
 /** The explicit-greeting window: respond, politely wave it off, or be seen ignoring it. */
 export function stepHail(w: World, dt: number) {
   const h = w.hail; if (!h) return; const n = w.byId[h.npcId]; h.t += dt;
-  if (h.t < BAL.ignore.seconds) return;
-  w.hail = null; w.stats.ignored++; addSuspicion(w, n, BAL.ignore.s); changeReputation(w, BAL.ignore.r); n.relationship = clamp(n.relationship + BAL.ignore.r, 0, 100); n.mood = clamp(n.mood - .3, -1, 1);
+  if (h.t < w.d.hail) return;
+  w.hail = null; w.stats.ignored++; addSuspicion(w, n, BAL.ignore.s * w.d.notice); changeReputation(w, w.d.ignoreR); chugli(w, n); n.relationship = clamp(n.relationship + w.d.ignoreR, 0, 100); n.mood = clamp(n.mood - .3, -1, 1);
   remember(n, { type: 'ignored', t: w.elapsed, source: 'self' }); n.cooldownUntil = w.elapsed + BAL.social.cooldown; w.globalCooldown = w.elapsed + BAL.social.globalBuffer; n.repAt = w.elapsed;
   say(w, n, w.lang === 'hinglish' ? 'Haww! Dekh ke bhi andekha kar diya?' : 'Did they not hear me?', 3, 'alert'); w.events.push({ type: 'WORLD_EVENT', id: 'ignored', text: L(w, `${n.profile.name} saw you ignore them.`, `${n.profile.name} ne dekh liya ki tumne ignore kiya.`), from: n.id, tone: 'bad' }); idle(w, n, 2);
 }
