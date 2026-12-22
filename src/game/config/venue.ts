@@ -15,7 +15,7 @@ export const ZONES: Record<ZoneId, Rect & { name: string; busy: boolean }> = {
 export const DANCE: Rect = { x0: 11.5, z0: 9.2, x1: 18.5, z1: 15.2 };
 export const PLATFORM = { x0: 2.6, z0: 1.4, x1: 11.4, z1: 5.4, h: 0.3 };
 export const ANCHORS = {
-  spawn: { x: 15, z: 21.6 }, exit: { x: 15, z: 23 }, gift: { x: 4, z: 21 }, buffet: { x: 24, z: 4 }, stage: { x: 7, z: 4 },
+  spawn: { x: 15, z: 21.4 }, exit: { x: 15, z: 23 }, gift: { x: 4, z: 21 }, buffet: { x: 24, z: 4 }, stage: { x: 7, z: 4 },
   photographer: { x: 7, z: 6.6 }, nani: { x: 4, z: 11 }, nana: { x: 6, z: 12 }, garden: { x: 26, z: 13 }, hall: { x: 15, z: 12 },
   chai: { x: 20.4, z: 3.9 }, sweets: { x: 27.9, z: 4 }, earbuds: { x: 24.2, z: 21.9 },
   gatherDad: { x: 4.9, z: 4.4 }, gatherRiya: { x: 9.1, z: 4.4 }, gatherNeel: { x: 10.2, z: 4.6 },

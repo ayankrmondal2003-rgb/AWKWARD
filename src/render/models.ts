@@ -29,7 +29,7 @@ export function buildFigure(l: Look): Figure {
   k.ball(.235, l.skin, 0, HY, 0, [1, 1.04, .98], 2);
   for (const s of [-1, 1]) k.ball(.03, '#1B1220', s * .085, HY + .015, .215, [1, 1.35, .6], 1).ball(.035, l.skin, s * .232, HY, 0, [.6, 1, .8]);
   k.ball(.034, shade(l.skin, -.05), 0, HY - .045, .235, [1, 1, .9]);
-  if (l.moustache) k.add(new THREE.BoxGeometry(.15, .032, .03), l.hairC === '#E6E2DA' ? l.hairC : '#2A1D18', [0, HY - .09, .222]); else k.add(new THREE.BoxGeometry(.075, .018, .02), '#7A2E35', [0, HY - .115, .212]);
+  if (l.moustache) k.add(new THREE.BoxGeometry(.13, .02, .02), l.hairC === '#E6E2DA' ? '#CFC8BC' : '#2A1D18', [0, HY - .085, .222]); else k.add(new THREE.BoxGeometry(.075, .018, .02), '#7A2E35', [0, HY - .115, .212]);
   if (l.beard) k.add(new THREE.SphereGeometry(.225, 9, 5, 0, Math.PI * 2, 1.95, 1.2), '#20140F', [0, HY + .005, .025]);
   if (l.bindi) k.ball(.018, '#C2203F', 0, HY + .1, .222);
   if (l.glasses) { for (const s of [-1, 1]) k.add(new THREE.TorusGeometry(.06, .011, 4, 10), '#2A2030', [s * .085, HY + .015, .232]); k.box(.05, .012, .012, '#2A2030', 0, HY + .02, .24); }

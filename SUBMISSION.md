@@ -1,0 +1,16 @@
+# Submission notes
+
+## Devpost text
+
+AWKWARD turns the pressure of awkward family small talk and social exhaustion into a playable isometric wedding, where you balance family obligations, time and your social battery. Autonomous relatives react to your choices and remember interactions, so respectful boundaries, prioritization and recovery become the strategy for surviving the function.
+
+## 90-second video
+
+| Time | Show | Say |
+| --- | --- | --- |
+| 0:00 to 0:15 | Menu, obligations card, walk in | Every family function is the same: everyone wants to talk, and you have a list. |
+| 0:15 to 0:45 | Deliver the gift. Press backquote. Let Meera Aunty see you and call you. Choose the boundary reply | Each guest has goals, eyesight and memory. The cone is what she can really see. A polite no works. |
+| 0:45 to 1:10 | Low battery, rest in the garden, ask Kabir, invite Dad and Riya, watch them walk to the stage | The battery is the real health bar. The people I invited walk there on their own. |
+| 1:10 to 1:30 | Say goodbye, leave, result screen, One more try | The agents run in the browser. A language model can add live lines, but the game never depends on it. |
+
+Say the last line about live lines only if you have a key connected and an `AI` tag is visible in the recording.

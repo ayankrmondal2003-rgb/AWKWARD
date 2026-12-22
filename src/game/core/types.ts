@@ -37,7 +37,7 @@ export interface Adaptation { curiosityBias: number; pastAvoid: string[]; pastBo
 export interface World {
   seed: number; mode: Mode; lang: Lang; rng: Rng; phase: 'ready' | 'playing' | 'won' | 'lost'; elapsed: number; remaining: number; player: Player; npcs: Npc[]; byId: Record<string, Npc>;
   missions: Mission[]; quests: Quest[]; duties: Duty[]; dutySeq: number; nextDuty: number; carrying: { gift: boolean; plate: boolean; toy: boolean; phone: boolean; tea: boolean; photo: boolean };
-  taken: { chai: number; sweets: number; earbuds: boolean }; hail: { npcId: string; t: number } | null; encounter: Encounter | null; action: TimedAction | null; focus: Interactable | null;
+  taken: { chai: number; sweets: number; earbuds: boolean }; hail: { npcId: string; t: number } | null; encounter: Encounter | null; action: TimedAction | null; focus: Interactable | null; helped: boolean; dinnerOpen: boolean;
   events: GameEvent[]; grid: Grid; globalCooldown: number; supportUntil: number; supportAt: number; warned: number[];
   director: { nextCheck: number; lastMajor: number; schedule: { id: string; at: number; fired: boolean }[]; interest: Partial<Record<GoalType, number>>; interestUntil: number };
   stats: { ignored: number; forced: number; boundaries: Set<string>; persistentTalks: number; longs: number; briefs: number; talks: number; duties: number; missed: number };

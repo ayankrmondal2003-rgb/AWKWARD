@@ -11,7 +11,7 @@ export function openingLine(w: World, n: Npc): string {
   else if (n.lines === 0 && w.adapt.pastAvoid.includes(n.id)) pool = MEMORY.pastAvoid;
   else if (n.lines === 0 && w.adapt.pastBoundary.includes(n.id)) pool = MEMORY.pastBoundary;
   if (!pool) pool = OPENERS[n.id] ?? OPENERS[n.profile.voice];
-  const off = (w.seed + n.id.charCodeAt(0) * 7) % pool.length; return tr(w, pool[(off + n.lines++) % pool.length]).replace('{src}', src);
+  const off = (w.seed + w.npcs.indexOf(n)) % pool.length; return tr(w, pool[(off + n.lines++) % pool.length]).replace('{src}', src);
 }
 export function reactionLine(w: World, n: Npc, a: ActionId) { return tr(w, w.rng.pick(SPECIAL[a] ?? REACTIONS[n.profile.persona][a] ?? REACTIONS.neutral.brief!)); }
 export const hailLine = (w: World) => tr(w, w.rng.pick(HAIL));

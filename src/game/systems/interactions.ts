@@ -26,12 +26,12 @@ export function optionsFor(w: World, n: Npc): Option[] {
   else if (n.id === 'ish' && w.carrying.toy) add('give', 'Look who I found. One elephant.', { give: 'toy' });
   else if (n.id === 'arjun' && w.carrying.phone) add('give', 'Your phone. It was under a cushion. Again.', { give: 'phone' });
   else if (n.id === 'nana' && w.carrying.tea) add('give', 'One chai, extra ginger.', { give: 'chai' });
-  else if (isGuest && m4 && !n.invited) add('invite');
+  else if (isGuest && m4 && m4.stage > 0 && !n.invited) add('invite');
   else if (isGuest && m4 && n.invited && !photoReady(w) && w.elapsed - n.invitedAt > BAL.mission.reminder) add('remind');
   else if (n.id === 'neel' && quest(w, 'photohelp') && !n.invited) add('invite');
   add('brief'); add('long'); add('boundary');
   if (out.length < 4) {
-    const need = m4 && !isGuest && n.profile.persona !== 'persistent' ? ['dad', 'riya'].find(i => !w.byId[i].invited) : undefined;
+    const need = m4 && m4.stage > 0 && !w.helped && BAL.mission.helpers.includes(n.id) ? ['dad', 'riya'].find(i => !w.byId[i].invited) : undefined;
     if (need && n.id !== 'kabir') add('help', need === 'dad' ? 'Could you send Dad to the stage?' : 'Could you send Riya to the stage?', { tag: 'Ask for help', give: 'send:' + need }); else add('help');
   } return out;
 }
@@ -68,7 +68,7 @@ export function resolve(w: World, n: Npc, o: Option, forced = true) {
     if (a === 'remind') { n.replanAt = 0; n.goal.type = 'idle'; }
     if (a === 'photo') { if (photoReady(w)) takePhoto(w); }
     if (o.give === 'offer') offerPhoto(w);
-    if (o.give?.startsWith('send:')) { invite(w, o.give.slice(5)); w.events.push({ type: 'WORLD_EVENT', id: 'help', text: `${n.profile.name} is sending ${o.give.slice(5) === 'dad' ? 'Dad' : 'Riya'} to the stage.`, from: n.id, tone: 'good' }); }
+    if (o.give?.startsWith('send:')) { w.helped = true; invite(w, o.give.slice(5)); w.events.push({ type: 'WORLD_EVENT', id: 'help', text: `${n.profile.name} is sending ${o.give.slice(5) === 'dad' ? 'Dad' : 'Riya'} to the stage.`, from: n.id, tone: 'good' }); }
     if (o.give === 'toy') { w.carrying.toy = false; finishQuest(w, 'toy'); } if (o.give === 'phone') { w.carrying.phone = false; finishQuest(w, 'phone'); } if (o.give === 'chai') { w.carrying.tea = false; finishQuest(w, 'chai'); }
   } else { const d = w.duties.find(d => d.npcId === n.id); if (d) finishDuty(w, d.id); }
   if (a === 'help' && !o.give) n.needs.hunger = 1; // off to the paneer
@@ -81,7 +81,7 @@ export function interactables(w: World): Interactable[] {
   const spot = (key: string, at: { x: number; z: number }, name: string, label: string, run: () => void, bonus = 0) => { const d = dist(p, at); if (d <= BAL.move.interact) L.push({ key, name, label, x: at.x, z: at.z, dist: d, rank: d - bonus, run }); };
   if (w.missions.length) {
     if (w.carrying.gift && open(w, 'M01')) spot('gift', ANCHORS.gift, 'Gift counter', 'Hand over the gift', () => timed(w, 'gift', 'Handing over the gift', BAL.mission.gift, () => { w.carrying.gift = false; complete(w, 'M01', BAL.mission.giftR); }), .6);
-    if (open(w, 'M05') && !w.carrying.plate) spot('plate', ANCHORS.buffet, 'Buffet', 'Fill a plate', () => timed(w, 'plate', 'Filling your plate', BAL.dinner.plate, () => { w.carrying.plate = true; M(w, 'M05').state = 'active'; gain(w, 'plate'); }), .6);
+    if (open(w, 'M05') && !w.carrying.plate) spot('plate', ANCHORS.buffet, 'Buffet', w.dinnerOpen ? 'Fill a plate' : 'Joseph is still setting up', () => w.dinnerOpen && timed(w, 'plate', 'Filling your plate', BAL.dinner.plate, () => { w.carrying.plate = true; M(w, 'M05').state = 'active'; gain(w, 'plate'); }), .6);
     if (w.carrying.plate) for (const e of EATING) spot('eat', e, 'Table', 'Eat dinner', () => timed(w, 'eat', 'Eating in peace', BAL.dinner.eat, () => { w.carrying.plate = false; changeEnergy(w, BAL.dinner.energy); complete(w, 'M05', BAL.mission.dinnerR); }), .6);
     if (dist(p, ANCHORS.exit) <= BAL.move.interact) { const miss = missing(w); L.push({ key: 'exit', name: 'Gate', label: miss.length ? `Not yet: ${miss[0]}${miss.length > 1 ? ` and ${miss.length - 1} more` : ''}` : 'Leave the wedding', ...ANCHORS.exit, dist: 0, rank: allDone(w) ? -1 : 1.2, run: () => { const x = missing(w); if (x.length) w.events.push({ type: 'WORLD_EVENT', id: 'denied', text: `You can't leave yet. ${x.join(', ')}.`, tone: 'bad' }); else finish(w, true, 'left'); } }); }
     const toy = quest(w, 'toy'); if (toy && !w.carrying.toy) spot('toy', toy.spot!, 'Toy elephant', 'Pick up', () => timed(w, 'toy', 'Picking it up', 1, () => { w.carrying.toy = true; gain(w, 'toy'); }), .5);
@@ -97,7 +97,7 @@ export function interactables(w: World): Interactable[] {
 function wantsTalk(w: World, n: Npc): string | null {
   if (!w.missions.length) return w.duties.some(d => d.npcId === n.id) ? 'Say hello' : null;
   if (open(w, 'M02') && M(w, 'M02').flags[n.id] === false) return 'Greet'; if (open(w, 'M03') && (n.id === 'bride' || n.id === 'groom')) return 'Congratulate'; if (open(w, 'M06') && M(w, 'M06').flags[n.id] === false) return 'Say goodbye';
-  if (open(w, 'M04')) { if (n.id === 'kabir' && photoReady(w)) return 'Take the photo'; if (n.id === 'kabir' && M(w, 'M04').stage === 0) return 'Ask about the photo'; if ((n.id === 'dad' || n.id === 'riya') && !n.invited) return 'Invite to the photo'; }
+  if (open(w, 'M04')) { if (n.id === 'kabir' && photoReady(w)) return 'Take the photo'; if (n.id === 'kabir' && M(w, 'M04').stage === 0) return 'Ask about the photo'; if ((n.id === 'dad' || n.id === 'riya') && !n.invited && M(w, 'M04').stage > 0) return 'Invite to the photo'; }
   if ((n.id === 'ish' && w.carrying.toy) || (n.id === 'arjun' && w.carrying.phone) || (n.id === 'nana' && w.carrying.tea)) return 'Give'; if (n.id === 'neel' && quest(w, 'photohelp') && !n.invited) return 'Invite to the photo'; return null;
 }
 export function useSlot(w: World, i: number) {

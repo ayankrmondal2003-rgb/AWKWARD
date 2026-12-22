@@ -28,7 +28,7 @@ export const BAL = {
   suspicion: { sprintPerSec: 3, sprintCap: 12, decayAfter: 4, decay: 2, respectDecay: 4, gossip: 5, gossipCap: 40, abandon: 8 },
   vision: { supportive: 5, neutral: 6, persistent: 7, halfAngle: 55 * Math.PI / 180, near: 1.5 },
   ai: { think: 0.5, perceive: 0.2, hold: 2, approachUnseen: 4, approachMax: 8, gossipEvery: 20, replan: 0.5, stuck: 1, noise: 0.03, scriptedGreetBonus: 0.35, approachSpeed: 3.5, greetAfter: 0.9, rearm: 24, followLastSeen: 0.85, seekBonus: 0.6 },
-  mission: { gift: 2, giftR: 8, elders: 8, couple: 8, photoR: 10, dinnerR: 4, goodbyeR: 6, reminder: 15, photoFallback: 40, gatherRadius: 3.2 },
+  mission: { gift: 2, giftR: 8, elders: 8, couple: 8, photoR: 10, dinnerR: 4, goodbyeR: 6, reminder: 15, photoFallback: 40, gatherRadius: 3.2, helpers: ['mom', 'arjun', 'sona', 'neel'] as string[], dinnerFrom: 42, dinnerBy: 58 },
   director: { every: 5, gap: 20, support: 12 },
   quest: { score: 100, danceSeconds: 5, danceEnergy: 5 },
   score: { mission: 200, quest: 100, e: 5, r: 5, t: 2, S: 2400, A: 2100, B: 1750 },

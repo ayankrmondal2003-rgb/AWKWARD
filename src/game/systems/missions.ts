@@ -36,7 +36,7 @@ export function setFlag(w: World, id: string, flag: string) {
 export function offerPhoto(w: World) { const m = M(w, 'M04'); if (m && m.stage === 0 && m.state === 'available') { m.stage = 1; m.state = 'active'; w.events.push({ type: 'TASK_UPDATED', id: 'M04', done: false, text: m.title }); } }
 export function invite(w: World, id: string) {
   const n = w.byId[id]; if (n.invited) return; n.invited = true; n.invitedAt = w.elapsed; n.thinkAt = 0; if (n.fsm === 'idle' || n.fsm === 'perform') n.goal.type = 'idle';
-  if (id === 'dad' || id === 'riya') { offerPhoto(w); setFlag(w, 'M04', id); }
+  if (id === 'dad' || id === 'riya') { setFlag(w, 'M04', id); }
 }
 export const photoReady = (w: World) => ['dad', 'riya'].every(id => gathered(w.byId[id]));
 export function takePhoto(w: World) {
@@ -70,7 +70,7 @@ export function nextStep(w: World, m: Mission): { text: string; targets: Target[
       if (left.length) return { text: `Invite ${left.map(l => PROFILE[l].name).join(' and ')}`, targets: left.map(at) };
       if (!photoReady(w)) return { text: 'They are walking to the stage. Do something else meanwhile', targets: [pt(ANCHORS.photographer, 'Wait here')] };
       return { text: 'Everyone is there. Tell Kabir', targets: [at('kabir')] };
-    case 'M05': return w.carrying.plate ? { text: 'Take your plate to a table', targets: EATING.map(e => pt(e, 'Eat here')).sort((a, b) => dist(a, w.player) - dist(b, w.player)).slice(0, 1) } : { text: 'Fill a plate at the buffet', targets: [pt(ANCHORS.buffet, 'Buffet')] };
+    case 'M05': return w.carrying.plate ? { text: 'Take your plate to a table', targets: EATING.map(e => pt(e, 'Eat here')).sort((a, b) => dist(a, w.player) - dist(b, w.player)).slice(0, 1) } : w.dinnerOpen ? { text: 'Fill a plate at the buffet', targets: [pt(ANCHORS.buffet, 'Buffet')] } : { text: 'The buffet opens in a minute', targets: [] };
     case 'M06': return { text: `Find ${left.map(l => PROFILE[l].name).join(' and ')}`, targets: left.map(at) };
   } return { text: '', targets: [] };
 }

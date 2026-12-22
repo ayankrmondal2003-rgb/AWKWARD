@@ -9,8 +9,8 @@ import { findPath } from '../src/game/ai/pathfinding';
 import { addSuspicion, canSee, perceive } from '../src/game/ai/perception';
 import { stepHail } from '../src/game/ai/fsm';
 import { gossip } from '../src/game/ai/memory';
-import { changeEnergy, choose, closePolitely, costOf, interactables, resolve, startEncounter, stepEncounter, useSlot } from '../src/game/systems/interactions';
-import { M, complete, invite, missing, photoReady, setFlag } from '../src/game/systems/missions';
+import { changeEnergy, choose, closePolitely, costOf, interactables, optionsFor, resolve, startEncounter, stepEncounter, useSlot } from '../src/game/systems/interactions';
+import { M, complete, invite, missing, offerPhoto, photoReady, setFlag } from '../src/game/systems/missions';
 import { finish, scoreOf, tierOf } from '../src/game/systems/scoring';
 import { adaptation, defaults, record, sanitize } from '../src/game/systems/persistence';
 import type { Input, World } from '../src/game/core/types';
@@ -48,7 +48,7 @@ describe('conversations', () => {
 });
 describe('missions', () => {
   it('goodbye unlocks only after M01-M05, rewards never repeat', () => { const w = mk(); expect(complete(w, 'M06', 6)).toBe(false); for (const m of ['M01', 'M02', 'M03', 'M04']) complete(w, m, 0); expect(M(w, 'M06').state).toBe('locked'); complete(w, 'M05', 4); expect(M(w, 'M06').state).toBe('available'); expect(complete(w, 'M05', 4)).toBe(false); expect(w.player.reputation).toBe(64); setFlag(w, 'M06', 'mom'); expect(M(w, 'M06').state).toBe('active'); setFlag(w, 'M06', 'dad'); expect(M(w, 'M06').state).toBe('completed'); });
-  it('photo guests physically walk to the stage', () => { const w = mk(4); w.byId.dad.x = 26; w.byId.dad.z = 13; invite(w, 'dad'); invite(w, 'riya'); expect(photoReady(w)).toBe(false); let last = { x: w.byId.dad.x, z: w.byId.dad.z }, jump = 0; for (let i = 0; i < 30 * 28; i++) { tick(w, still); jump = Math.max(jump, dist(last, w.byId.dad)); last = { x: w.byId.dad.x, z: w.byId.dad.z }; } expect(photoReady(w)).toBe(true); expect(jump).toBeLessThan(.3); });
+  it('photo guests physically walk to the stage', () => { const w = mk(4); w.byId.dad.x = 26; w.byId.dad.z = 13; expect(optionsFor(w, w.byId.dad).some(o => o.action === 'invite')).toBe(false); offerPhoto(w); expect(optionsFor(w, w.byId.dad)[0].action).toBe('invite'); invite(w, 'dad'); invite(w, 'riya'); expect(photoReady(w)).toBe(false); let last = { x: w.byId.dad.x, z: w.byId.dad.z }, jump = 0; for (let i = 0; i < 30 * 28; i++) { tick(w, still); jump = Math.max(jump, dist(last, w.byId.dad)); last = { x: w.byId.dad.x, z: w.byId.dad.z }; } expect(photoReady(w)).toBe(true); expect(jump).toBeLessThan(.3); });
   it('gate explains what is missing, including the reputation gate', () => { const w = mk(); w.player.x = ANCHORS.exit.x; w.player.z = 22.6; interactables(w).find(i => i.key === 'exit')!.run(); expect(w.phase).toBe('playing'); expect(missing(w)).toHaveLength(6); for (const m of w.missions) { m.state = 'completed'; } w.player.reputation = 39; expect(missing(w)[0]).toContain('Repair relationships first'); interactables(w).find(i => i.key === 'exit')!.run(); expect(w.phase).toBe('playing'); w.player.reputation = 40; interactables(w)[0].run(); expect(w.phase).toBe('won'); });
 });
 describe('meters and endings', () => {

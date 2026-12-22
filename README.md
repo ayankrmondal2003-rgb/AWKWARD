@@ -1,0 +1,124 @@
+# AWKWARD: Survive the family function
+
+A single-player browser game made for LARPATHON. You are at a family wedding. You have six obligations, five minutes and a social battery. Fifteen relatives have their own plans, and some of those plans are you.
+
+It needs no account, no API key and no real personal information to play.
+
+## Play it locally
+
+Needs Node 22.12 or newer.
+
+```
+npm install
+npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm test` | Rules, autonomy and full simulated evenings |
+| `npm run typecheck` | TypeScript check |
+| `npm run build` | Type check and production build into `dist/` |
+| `npm run preview` | Serve the production build |
+
+## How to play
+
+Finish all six obligations with at least 40 reputation, then leave through the gate.
+
+| Key | Action |
+| --- | --- |
+| W A S D or arrows | Move |
+| Shift | Run (costs battery, and relatives notice) |
+| E | Talk, pick up, use |
+| 1 to 4 | Choose a reply, or use an item |
+| Esc | Politely excuse yourself, or pause |
+| M, P, I | Map, phone, items |
+| ` (backquote) | Show what each guest is thinking |
+
+On a phone there is a thumb stick, a run button and one action button.
+
+- **Social battery** drains through chats and crowds. At zero the night is over. The garden, chai and sweets restore it, within limits.
+- **Reputation** comes from kindness and finished tasks.
+- **Attention** rises when people see you run or ignore them. Walking past costs nothing, and saying a polite no lowers it.
+
+**Modes:** Wedding (5 minutes), Speedrun (3 minutes), Daily Function (one seed per date), Social Survival (endless requests).
+
+## Where the AI is
+
+**The guests are autonomous agents.** This is the core of the game and it runs entirely in the browser.
+
+- *Goals.* Each guest scores possible activities (eat, dance, socialise, rest, look for you) from personality, mood, place and events, then acts through a state machine.
+- *Movement.* A* paths on a grid. When you invite Dad and Riya to the photo, they really walk to the stage.
+- *Perception.* Range, field of view and line of sight. Furniture and walls block it. The cones on the floor are the same test the guest uses.
+- *Memory.* Guests remember being ignored, a boundary, a long chat or a sprint. It changes what they say and do, and some of it spreads as gossip.
+- *Director.* Schedules dinner and dancing, and spaces out interruptions.
+
+Press backquote during a game to watch each guest's current state, goal and attention.
+
+**A language model can optionally rewrite the wording.** With a provider key on the server, some opening lines and reactions are written live and marked `AI`. The model gets only fixed categories, never free text from the player. It cannot change costs, choices or outcomes. If it is off, slow or returns something invalid, the built-in script is used.
+
+### Turning on live dialogue
+
+Copy `.env.example` to `.env`, fill in one or more keys and restart. On a host, set the same names as server environment variables. Never prefix them with `VITE_`, which would put them in the browser bundle. `.env` is ignored by git.
+
+## Code map
+
+| Path | Contents |
+| --- | --- |
+| `src/game/config` | Balance numbers, venue, guests, script |
+| `src/game/core` | World state, fixed-step tick, seeded random |
+| `src/game/ai` | Goals, state machine, pathfinding, perception, memory, director |
+| `src/game/systems` | Missions, conversations, scoring, saves |
+| `src/render` | Three.js venue, characters, camera |
+| `src/ui` | Menus, HUD, touch controls |
+| `src/services` | Synthesised audio, dialogue client |
+| `api/dialogue.js` | Server route for optional AI wording |
+| `tests` | Unit tests, a bot that plays whole evenings, a browser pilot |
+
+The game rules never touch the DOM, so the tests play complete evenings without a browser.
+
+## Deploying
+
+On Vercel, import the GitHub repository and accept the detected Vite settings (build `npm run build`, output `dist`). `api/dialogue.js` becomes a server function. A static host also works; dialogue then uses the built-in script.
+
+## Acceptance tests
+
+Run on 22 December 2026, on Windows 11 with Intel Iris Xe graphics, in Chromium. "Pilot" is a script that plays the real browser game. "Bot" is a script that plays the rules without a browser.
+
+| ID | Result | Evidence |
+| --- | --- | --- |
+| A01 Fresh load, no account or key | **Partly run** | Passes on the local production build. The hosted URL is not tested because nothing is deployed yet |
+| A02 Movement and collision | Pass | 6,000 random moves stay inside the venue and out of furniture; every spot is reachable |
+| A03 Timer | Pass | Runs with the map open, stops on pause and lost focus, resets to 5:00 |
+| A04 Six missions, photo guests walk | Pass | Pilot and bot runs; rewards cannot repeat |
+| A05 Exit gate | Pass | Unit test for the missing-requirement message; pilot win |
+| A06 Recovery caps, both losses, retry | Pass | Unit tests; both losses and retry triggered in the browser |
+| A07 Autonomous guests, occlusion | Pass | Autonomy test and perception tests |
+| A08 Ignoring, walking, boundaries | Pass | Unit tests |
+| A09 Costs once, no farming | Pass | Unit tests |
+| A10 Winnable seeds, photo fallback | Pass | Bot wins 12 of 12 seeds in each active play style tested |
+| A11 Clean restart, saves persist | Pass | Restart state checked in the browser. Best score and settings survive refresh |
+| A12 AI off or failing | Pass, with a mock | Disabled, HTTP error, bad JSON and unknown action tested. **No real provider has been called yet**, because no key was available |
+| A13 Mobile and touch | **Partly run** | Emulated at 375x812 and 812x375: stick, action button and replies. Not tested on a real phone, and no full game was played by keyboard alone |
+| A14 Production build, FPS, licences | Pass | No console errors. About 60 fps at high quality, and at low quality in a small window |
+| A15 Daily seed, scores per mode, bad save | Pass | Unit tests; a corrupted save was also tried in the browser |
+
+## Differences from the product spec
+
+- The interface is plain TypeScript and DOM instead of React and Zustand, to keep the build small.
+- Balance was tuned with the bot: stronger battery drain while busy, a 4 second window to answer a greeting, faster approaching guests, and dinner opening about a minute in.
+- After Kabir asks for the photo, one other relative can offer to send a missing guest to the stage.
+- The spec's extra attention penalty for accepting an invitation and then vanishing is not implemented.
+- AI wording is fetched ahead of time with a longer timeout than the spec, but the game never waits for it.
+
+**Not built:** campaign venues, cosmetics, online leaderboard, multiplayer.
+
+## Credits
+
+Characters, venue, music and sound effects are generated by code in this repository. Built with AI coding assistance.
+
+| Used | Licence |
+| --- | --- |
+| [Three.js](https://threejs.org) | MIT |
+| Rozha One and Hind, via Fontsource | SIL OFL 1.1 |
+| Vite, Vitest, TypeScript (development only) | MIT, MIT, Apache 2.0 |

@@ -24,7 +24,7 @@ export function createWorld(o: { seed: number; mode: Mode; lang?: Lang; adapt?: 
   const w: World = {
     seed: o.seed, mode: o.mode, lang: o.lang ?? 'en', rng, phase: 'ready', elapsed: 0, remaining: BAL.time[o.mode], npcs, byId: Object.fromEntries(npcs.map(n => [n.id, n])),
     player: { ...ANCHORS.spawn, px: ANCHORS.spawn.x, pz: ANCHORS.spawn.z, facing: -Math.PI / 2, moving: false, sprinting: false, sprintId: 0, energy: BAL.start.energy, reputation: BAL.start.reputation, slots: [], restFor: 0, gardenUsed: 0, earbuds: false },
-    missions: o.mode === 'survival' ? [] : makeMissions(), quests: [], duties: [], dutySeq: 0, nextDuty: 3, carrying: { gift: o.mode !== 'survival', plate: false, toy: false, phone: false, tea: false, photo: false }, taken: { chai: 0, sweets: 0, earbuds: false }, hail: null, encounter: null, action: null, focus: null,
+    missions: o.mode === 'survival' ? [] : makeMissions(), quests: [], duties: [], dutySeq: 0, nextDuty: 3, carrying: { gift: o.mode !== 'survival', plate: false, toy: false, phone: false, tea: false, photo: false }, taken: { chai: 0, sweets: 0, earbuds: false }, hail: null, encounter: null, action: null, focus: null, helped: false, dinnerOpen: o.mode === 'survival',
     events: [], grid: sharedGrid(), globalCooldown: 4, supportUntil: 0, supportAt: 0, warned: [], director: { nextCheck: 5, lastMajor: -99, schedule: [], interest: {}, interestUntil: 0 },
     stats: { ignored: 0, forced: 0, boundaries: new Set(), persistentTalks: 0, longs: 0, briefs: 0, talks: 0, duties: 0, missed: 0 }, adapt, result: null, textProvider: null, aiReactions: null,
   };

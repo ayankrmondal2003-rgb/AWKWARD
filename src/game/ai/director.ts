@@ -5,11 +5,15 @@ import { offerPhoto, startQuest } from '../systems/missions';
 export function makeSchedule(w: World) {
   const k = Math.min(1, w.mode === 'speedrun' ? .6 : 1), r = w.rng.range;
   w.director.schedule = w.mode === 'survival' ? [{ id: 'dinner', at: r(45, 80), fired: false }, { id: 'dance', at: r(90, 135), fired: false }]
-    : [{ id: 'photo', at: r(35, 60) * k, fired: false }, { id: 'dinner', at: r(45, 80) * k, fired: false }, { id: 'dance', at: r(75, 135) * k, fired: false }, { id: 'quest', at: r(30, 40) * k, fired: false }, { id: 'quest2', at: r(95, 130) * k, fired: false }];
+    : [{ id: 'photo', at: r(35, 60) * k, fired: false }, { id: 'dinner', at: r(BAL.mission.dinnerFrom, BAL.mission.dinnerBy) * k, fired: false }, { id: 'dance', at: r(75, 135) * k, fired: false }, { id: 'quest', at: r(30, 40) * k, fired: false }, { id: 'quest2', at: r(95, 130) * k, fired: false }];
 }
 const major = (w: World, text: string, id: string, from?: string) => { w.director.lastMajor = w.elapsed; w.events.push({ type: 'WORLD_EVENT', id, text, from, tone: 'info' }); };
+export const dinnerAt = (w: World) => w.director.schedule.find(e => e.id === 'dinner')?.at ?? 0;
 export function stepDirector(w: World) {
   const d = w.director;
+  if (!w.dinnerOpen && w.elapsed >= dinnerAt(w)) { // opens on time even if another announcement is running
+    w.dinnerOpen = true; const e = d.schedule.find(e => e.id === 'dinner'); if (e) e.fired = true; d.interest = { eat: 1 }; d.interestUntil = w.elapsed + 22; major(w, 'Dinner is served. The buffet is about to get crowded.', 'dinner'); return;
+  }
   if (w.player.energy <= BAL.energy.low && w.elapsed > w.supportAt) {
     w.supportAt = w.elapsed + 40; w.supportUntil = w.elapsed + BAL.director.support;
     w.events.push({ type: 'WORLD_EVENT', id: 'low', text: 'Battery low. The garden is quiet, and chai helps.', tone: 'bad' });

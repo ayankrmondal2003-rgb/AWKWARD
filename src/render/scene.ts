@@ -54,7 +54,7 @@ export class View {
     this.updateCones(w); this.fade(px, gy + .8, pz, dt); this.venue.tick(this.t, w.elapsed < w.director.interestUntil && !!w.director.interest.dance);
     if (this.petals.visible) { const a = this.petals.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { let y = a.getY(i) - dt * (.35 + (i % 5) * .08); if (y < 0) y = 6; a.setXYZ(i, a.getX(i) + Math.sin(this.t + i) * dt * .25, y, a.getZ(i)); } a.needsUpdate = true; }
     // camera: smooth follow, bounded, wide enough on portrait phones
-    const aspect = this.w / this.h, vh = (this.menu ? 19 : Math.max(aspect < 1 ? 10.5 / aspect : 12.5, 10)) / this.zoom, vw = vh * aspect, k = o.reducedMotion ? 1 : Math.min(1, dt * 5);
+    const aspect = this.w / this.h, vh = (this.menu ? 19 : Math.max(aspect < 1 ? 9.6 / aspect : 14, 10)) / this.zoom, vw = vh * aspect, k = o.reducedMotion ? 1 : Math.min(1, dt * 5);
     const gx = this.menu ? 14 + (o.reducedMotion ? 0 : Math.sin(this.t * .12) * 4) : Math.max(4, Math.min(26, px)), gz = this.menu ? 11 + (o.reducedMotion ? 0 : Math.cos(this.t * .1) * 2) : Math.max(3, Math.min(22, pz)), shift = this.menu && aspect > 1 ? vw * .17 : 0; this.target.x += (gx - shift * Math.SQRT1_2 - this.target.x) * k; this.target.z += (gz + shift * Math.SQRT1_2 - this.target.z) * k;
     this.cam.left = -vw / 2; this.cam.right = vw / 2; this.cam.top = vh / 2; this.cam.bottom = -vh / 2; this.cam.updateProjectionMatrix(); this.cam.position.copy(this.target).addScaledVector(DIR, 45); this.cam.lookAt(this.target); this.cam.updateMatrixWorld(); this.renderer.render(this.scene, this.cam);
   }
