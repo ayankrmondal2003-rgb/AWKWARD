@@ -1,3 +1,4 @@
+import { playStep, stepLen, type Band } from './music';
 /** Everything is synthesised here: no audio files, no licences. Starts only after a user gesture. */
 let ac: AudioContext | null = null, music: GainNode, sfx: GainNode, crowd: GainNode, noise: AudioBuffer, timer = 0, step = 0, nextT = 0, lively = false; let vol = { music: .5, sfx: .8, mute: false };
 export function setVolumes(v: typeof vol) { vol = { music: v.music, sfx: v.sfx, mute: v.mute }; if (!ac) return; const m = v.mute ? 0 : 1; music.gain.setTargetAtTime(v.music * .3 * m, ac.currentTime, .05); sfx.gain.setTargetAtTime(v.sfx * .5 * m, ac.currentTime, .05); crowd.gain.setTargetAtTime(v.music * .05 * m, ac.currentTime, .1); }
@@ -9,10 +10,9 @@ export function unlock() {
 }
 function tone(f: number, t: number, d: number, g: number, type: OscillatorType, out: AudioNode, f2 = f) { const o = ac!.createOscillator(), a = ac!.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d); a.gain.setValueAtTime(.0001, t); a.gain.exponentialRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(a).connect(out); o.start(t); o.stop(t + d + .03); }
 function hiss(t: number, d: number, g: number, fr: number, out: AudioNode) { const s = ac!.createBufferSource(), f = ac!.createBiquadFilter(), a = ac!.createGain(); s.buffer = noise; f.type = 'highpass'; f.frequency.value = fr; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f).connect(a).connect(out); s.start(t, Math.random()); s.stop(t + d); }
-// keherwa-like eight beat groove with a plucked line in a bright pentatonic
-const DHOL = [1, 0, .5, .7, 1, 0, .7, .5], SCALE = [0, 2, 4, 7, 9, 12, 14, 16], RIFF = [[0, 2, 4, 2, 3, 2, 1, 0], [4, 3, 2, 3, 4, 5, 4, 2], [5, 4, 3, 2, 3, 2, 1, 0], [2, 3, 4, 6, 5, 4, 3, 2]];
-function sched() { if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime - .5) nextT = ac.currentTime + .05; const len = lively ? .19 : .235;
-  while (nextT < ac.currentTime + .2) { const i = step % 8, bar = (step >> 3) % 8, h = DHOL[i]; if (h) tone(i % 4 === 0 ? 105 : 190, nextT, .2, .5 * h, 'sine', music, i % 4 === 0 ? 55 : 150); if (i % 2 || lively) hiss(nextT, .04, .1, 6500, music); const r = RIFF[(bar >> 1) % 4]; if (bar % 2 === 0 ? i % 2 === 0 || h > .6 : i % 4 === 0) { const f = 293.7 * 2 ** (SCALE[r[(i + bar) % 8]] / 12); tone(f, nextT, .42, .17, 'triangle', music); tone(f * 2.005, nextT, .2, .04, 'sawtooth', music); } if (i === 0) tone(146.8, nextT, 1.4, .07, 'sawtooth', music, 146); step++; nextT += len; } }
+let band: Band | null = null;
+function sched() { if (!ac || ac.state !== 'running') return; if (nextT < ac.currentTime - .5) nextT = ac.currentTime + .05; band ??= { ctx: ac, out: music, noise, last: 0 };
+  while (nextT < ac.currentTime + .2) { playStep(band, step++, nextT, lively); nextT += stepLen(lively); } }
 export const setLively = (b: boolean) => { lively = b; };
 export function suspend(b: boolean) { if (ac) void (b ? ac.suspend() : ac.resume()); }
 export type Sfx = 'tap' | 'notice' | 'good' | 'done' | 'bad' | 'shutter' | 'warn' | 'win' | 'lose' | 'pick' | 'sip';

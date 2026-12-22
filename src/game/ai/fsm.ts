@@ -5,7 +5,7 @@ import type { Goal, GoalType, Npc, Vec, World } from '../core/types';
 import { findPath } from './pathfinding';
 import { best, scoreGoals } from './utility';
 import { addSuspicion } from './perception';
-import { gossip, hailLine, remember, say } from './memory';
+import { L, gossip, hailLine, remember, say } from './memory';
 import { changeReputation } from '../systems/interactions';
 
 const pointIn = (w: World, r: Rect): Vec => { for (let i = 0; i < 20; i++) { const p = { x: w.rng.range(r.x0 + .4, r.x1 - .4), z: w.rng.range(r.z0 + .4, r.z1 - .4) }; if (!hits(p.x, p.z, .4)) return p; } return { x: (r.x0 + r.x1) / 2, z: (r.z0 + r.z1) / 2 }; };
@@ -68,9 +68,9 @@ export function stepNpc(w: World, n: Npc, dt: number) {
     }
     if (dist(n, pl) <= BAL.move.interact && lineOfSight(n, pl) && (support || w.elapsed >= w.globalCooldown)) {
       if (support) {
-        n.supportAt = w.elapsed + 40; say(w, n, w.lang === 'hinglish' ? 'Garden mein jao, main sambhal lete hain.' : 'Go sit in the garden. I\'ll cover for you.', 4);
+        n.supportAt = w.elapsed + 40; say(w, n, w.lang === 'hinglish' ? 'Tum garden mein jao, yahan hum sambhaal lenge.' : 'Go sit in the garden. I\'ll cover for you.', 4);
         for (const o of w.npcs) if (o.profile.persona === 'persistent') o.cooldownUntil = Math.max(o.cooldownUntil, w.elapsed + 12);
-        w.events.push({ type: 'WORLD_EVENT', id: 'support', text: `${pr.name} is covering for you. Find somewhere quiet.`, from: n.id, tone: 'good' }); return idle(w, n, 3);
+        w.events.push({ type: 'WORLD_EVENT', id: 'support', text: L(w, `${pr.name} is covering for you. Find somewhere quiet.`, `${pr.name} sambhaal lenge. Tum koi shaant jagah dhoondho.`), from: n.id, tone: 'good' }); return idle(w, n, 3);
       }
       n.fsm = 'hail'; n.path = []; w.hail = { npcId: n.id, t: 0 }; w.stats.forced++; say(w, n, hailLine(w), BAL.ignore.seconds, 'alert'); return;
     }
@@ -109,7 +109,7 @@ export function stepHail(w: World, dt: number) {
   if (h.t < BAL.ignore.seconds) return;
   w.hail = null; w.stats.ignored++; addSuspicion(w, n, BAL.ignore.s); changeReputation(w, BAL.ignore.r); n.relationship = clamp(n.relationship + BAL.ignore.r, 0, 100); n.mood = clamp(n.mood - .3, -1, 1);
   remember(n, { type: 'ignored', t: w.elapsed, source: 'self' }); n.cooldownUntil = w.elapsed + BAL.social.cooldown; w.globalCooldown = w.elapsed + BAL.social.globalBuffer; n.repAt = w.elapsed;
-  say(w, n, w.lang === 'hinglish' ? 'Suna nahi kya?' : 'Did they not hear me?', 3, 'alert'); w.events.push({ type: 'WORLD_EVENT', id: 'ignored', text: `${n.profile.name} saw you ignore them.`, from: n.id, tone: 'bad' }); idle(w, n, 2);
+  say(w, n, w.lang === 'hinglish' ? 'Haww! Dekh ke bhi andekha kar diya?' : 'Did they not hear me?', 3, 'alert'); w.events.push({ type: 'WORLD_EVENT', id: 'ignored', text: L(w, `${n.profile.name} saw you ignore them.`, `${n.profile.name} ne dekh liya ki tumne ignore kiya.`), from: n.id, tone: 'bad' }); idle(w, n, 2);
 }
 /** Soft separation so nobody forms a wall. The player is never pushed. */
 export function separate(w: World, dt: number) {

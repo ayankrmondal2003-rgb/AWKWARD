@@ -48,6 +48,7 @@ export function buildFigure(l: Look): Figure {
   if (l.prop === 'camera') k.box(.24, .16, .12, '#17131F', 0, .93, .27).cyl(.055, .06, .1, '#4A4458', 0, .96, .37, 9, [Math.PI / 2, 0, 0]).box(.08, .04, .05, '#E9AE4E', 0, 1.09, .27);
   if (l.prop === 'cane') k.cyl(.018, .018, .8, '#6B4226', .36, 0, .16, 6).ball(.035, '#E9AE4E', .36, .81, .16);
   if (l.prop === 'balloon') k.cyl(.007, .007, 1.1, '#FFF6E3', .32, .75, 0, 4).ball(.23, '#C94C6E', .32, 2.05, 0, [1, 1.15, 1]);
+  if (l.prop === 'dhol') k.cyl(.2, .2, .52, '#B3203F', 0, .74, .32, 12, [0, 0, Math.PI / 2]).cyl(.215, .215, .05, '#FBF1DC', -.27, .975, .32, 12, [0, 0, Math.PI / 2]).cyl(.215, .215, .05, '#FBF1DC', .27, .975, .32, 12, [0, 0, Math.PI / 2]).cyl(.207, .207, .05, '#F2B33D', 0, .975, .32, 12, [0, 0, Math.PI / 2]);
   if (l.prop === 'bag') k.box(.2, .17, .08, '#C94C6E', .32, .56, .04).add(new THREE.TorusGeometry(.07, .012, 4, 8, Math.PI), '#F2B33D', [.32, .73, .04]);
   const root = new THREE.Group(), bodyG = new THREE.Group(); root.add(bodyG); bodyG.add(k.mesh(MAT, true, false));
   const sleeve = l.outfit === 'saree' ? shade(l.trim, -.12) : l.main;

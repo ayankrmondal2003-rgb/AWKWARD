@@ -1,20 +1,21 @@
 import { BAL } from '../config/balance';
-import { ANCHORS, EATING, PHONE_SPOTS, TOY_SPOTS } from '../config/venue';
+import { ANCHORS, EATING, JOOTA_SPOTS, PHONE_SPOTS, TOY_SPOTS } from '../config/venue';
 import { PROFILE } from '../config/npcProfiles';
 import { dist } from '../core/collision';
 import type { Mission, Quest, Vec, World } from '../core/types';
 import { gathered } from '../ai/fsm';
+import { L } from '../ai/memory';
 import { changeReputation } from './interactions';
 
-export const MISSION_DEFS: { id: string; title: string; deps: string[]; flags: string[] }[] = [
-  { id: 'M01', title: 'Deliver the gift', deps: [], flags: [] },
-  { id: 'M02', title: 'Greet grandparents', deps: [], flags: ['nani', 'nana'] },
-  { id: 'M03', title: 'Congratulate the couple', deps: [], flags: [] },
-  { id: 'M04', title: 'Family photograph', deps: [], flags: ['dad', 'riya'] },
-  { id: 'M05', title: 'Eat dinner', deps: [], flags: [] },
-  { id: 'M06', title: 'Say goodbye', deps: ['M01', 'M02', 'M03', 'M04', 'M05'], flags: ['mom', 'dad'] },
+export const MISSION_DEFS: { id: string; title: [string, string]; deps: string[]; flags: string[] }[] = [
+  { id: 'M01', title: ['Deliver the gift', 'Shagun ka gift do'], deps: [], flags: [] },
+  { id: 'M02', title: ['Greet grandparents', 'Nana-Nani ka aashirwad lo'], deps: [], flags: ['nani', 'nana'] },
+  { id: 'M03', title: ['Congratulate the couple', 'Dulha-dulhan ko badhai do'], deps: [], flags: [] },
+  { id: 'M04', title: ['Family photograph', 'Family photo khinchwao'], deps: [], flags: ['dad', 'riya'] },
+  { id: 'M05', title: ['Eat dinner', 'Shaadi ka khaana khao'], deps: [], flags: [] },
+  { id: 'M06', title: ['Say goodbye', 'Mummy-Papa ko bye bolo'], deps: ['M01', 'M02', 'M03', 'M04', 'M05'], flags: ['mom', 'dad'] },
 ];
-export const makeMissions = (): Mission[] => MISSION_DEFS.map(d => ({ id: d.id, title: d.title, deps: d.deps, stage: 0, flags: Object.fromEntries(d.flags.map(f => [f, false])), state: d.deps.length ? 'locked' : 'available', completedAt: null }));
+export const makeMissions = (lang: World['lang'] = 'en'): Mission[] => MISSION_DEFS.map(d => ({ id: d.id, title: L({ lang }, ...d.title), deps: d.deps, stage: 0, flags: Object.fromEntries(d.flags.map(f => [f, false])), state: d.deps.length ? 'locked' : 'available', completedAt: null }));
 export const M = (w: World, id: string) => w.missions.find(m => m.id === id)!;
 export const done = (w: World, id: string) => M(w, id)?.state === 'completed';
 export const open = (w: World, id: string) => { const m = M(w, id); return !!m && m.state !== 'completed' && m.state !== 'locked'; };
@@ -24,8 +25,8 @@ export function complete(w: World, id: string, rep: number) {
   const m = M(w, id); if (!m || m.state === 'completed' || m.state === 'locked') return false;
   m.state = 'completed'; m.completedAt = w.elapsed; changeReputation(w, rep);
   w.events.push({ type: 'TASK_UPDATED', id, done: true, text: m.title });
-  for (const o of w.missions) if (o.state === 'locked' && o.deps.every(d => done(w, d))) { o.state = 'available'; w.events.push({ type: 'WORLD_EVENT', id: 'unlock', text: 'That was the last one. Find Mom and Dad, say goodbye.', tone: 'good' }); }
-  if (allDone(w)) w.events.push({ type: 'WORLD_EVENT', id: 'exit', text: 'You are free. Walk to the gate.', tone: 'good' });
+  for (const o of w.missions) if (o.state === 'locked' && o.deps.every(d => done(w, d))) { o.state = 'available'; w.events.push({ type: 'WORLD_EVENT', id: 'unlock', text: L(w, 'That was the last one. Find Mummy and Papa, say goodbye.', 'Sab kaam ho gaye! Ab Mummy-Papa ko bye bol do.'), tone: 'good' }); }
+  if (allDone(w)) w.events.push({ type: 'WORLD_EVENT', id: 'exit', text: L(w, 'You are free. Walk to the gate.', 'Azaadi! Seedha gate ki taraf chalo.'), tone: 'good' });
   return true;
 }
 export function setFlag(w: World, id: string, flag: string) {
@@ -46,51 +47,63 @@ export function takePhoto(w: World) {
 /** Fairness: a photo guest who truly cannot arrive is placed at the stage after 40 s. */
 export function photoFallback(w: World) { for (const n of w.npcs) if (n.invited && !gathered(n) && w.elapsed - n.invitedAt > BAL.mission.photoFallback) { n.invitedAt = w.elapsed; if (n.fsm === 'encounter') continue; const g = n.goal; n.x = n.px = g.x; n.z = n.pz = g.z; n.path = []; } }
 
-export const QUESTS: Record<Quest['id'], { title: string; r: number }> = { toy: { title: 'Find Ish\'s toy', r: 6 }, chai: { title: 'Bring Nana a chai', r: 5 }, phone: { title: 'Find Arjun\'s phone', r: 5 }, dance: { title: 'Dance with the cousins', r: 4 }, photohelp: { title: 'Get Neel into the photos', r: 5 } };
+export const QUESTS: Record<Quest['id'], { title: [string, string]; r: number }> = {
+  toy: { title: ['Find Ish\'s toy', 'Ish ka haathi dhoondho'], r: 6 }, chai: { title: ['Bring Nana a chai', 'Nana ke liye chai lao'], r: 5 }, phone: { title: ['Find Arjun\'s phone', 'Arjun ka phone dhoondho'], r: 5 }, dance: { title: ['Dance with the cousins', 'Cousins ke saath naacho'], r: 4 }, photohelp: { title: ['Get Neel into the photos', 'Neel ko photo mein lao'], r: 5 },
+  joota: { title: ['Steal the groom\'s shoes', 'Joota chupai'], r: 6 }, mehndi: { title: ['Get mehndi done', 'Mehndi lagwao'], r: 5 }, phool: { title: ['Shower petals at the mandap', 'Mandap par phool barsao'], r: 5 },
+};
+/** A shaadi ritual out in the new areas first, then a favour around the hall. */
 export function makeQuests(w: World): Quest[] {
-  return w.rng.shuffle(Object.keys(QUESTS) as Quest['id'][]).slice(0, 2).map(id => ({ id, title: QUESTS[id].title, stage: 0, progress: 0, state: 'hidden', spot: id === 'toy' ? w.rng.pick(TOY_SPOTS) : id === 'phone' ? w.rng.pick(PHONE_SPOTS) : undefined }));
+  return [w.rng.pick(['joota', 'mehndi', 'phool'] as const), w.rng.pick(['toy', 'chai', 'phone', 'dance', 'photohelp'] as const)].map(id => ({ id, title: L(w, ...QUESTS[id].title), stage: 0, progress: 0, state: 'hidden', spot: id === 'toy' ? w.rng.pick(TOY_SPOTS) : id === 'phone' ? w.rng.pick(PHONE_SPOTS) : id === 'joota' ? w.rng.pick(JOOTA_SPOTS) : undefined }));
 }
-const ASK: Record<Quest['id'], [string, string]> = { toy: ['ish', 'Ish: "I lost my elephant on the dance floor. HELP."'], chai: ['nana', 'Nana would love a chai, if you pass the cart.'], phone: ['arjun', 'Arjun: "I lost my phone. Again. Lounge? Garden?"'], dance: ['riya', 'Riya: "One song! Dance floor! Come on!"'], photohelp: ['kabir', 'Kabir: "Can you get Neel to the stage too?"'] };
-export function startQuest(w: World) { const q = w.quests.find(q => q.state === 'hidden'); if (!q) return; q.state = 'active'; w.events.push({ type: 'WORLD_EVENT', id: 'quest', text: ASK[q.id][1], from: ASK[q.id][0], tone: 'info' }); }
+const ASK: Record<Quest['id'], [string, string, string]> = {
+  toy: ['ish', 'Ish: "I lost my elephant on the dance floor. HELP."', 'Ish: "Mera haathi dance floor par kho gaya! HELP!"'], chai: ['nana', 'Nana would love a chai, if you pass the cart.', 'Nana: "Beta, ek adrak wali chai mil jaaye toh..."'],
+  phone: ['arjun', 'Arjun: "I lost my phone. Again. Baithak? Garden?"', 'Arjun: "Phone phir gum ho gaya yaar! Baithak ya garden mein hoga."'], dance: ['riya', 'Riya: "One song! Dance floor! Come on!"', 'Riya: "Bas ek gaana! Dance floor par aao na!"'],
+  photohelp: ['kabir', 'Kabir: "Can you get Neel to the stage too?"', 'Kabir: "Neel ko bhi stage par bhej do, please!"'], joota: ['riya', 'Riya: "Joota chupai time! The groom\'s shoes are by the mandap. Grab them!"', 'Riya: "Joota chupai! Jeeju ke joote mandap ke paas hain. Chupke se uthao!"'],
+  mehndi: ['shabnam', 'Shabnam Didi: "Everyone has mehndi except you. Come!"', 'Shabnam Didi: "Sabki mehndi ho gayi, bas tum bache ho. Aa jao!"'], phool: ['pandit', 'Pandit ji: "The pheras are starting. We need petals at the mandap!"', 'Pandit ji: "Phere shuru ho rahe hain. Mandap par phool barsaiye!"'],
+};
+export function startQuest(w: World) { const q = w.quests.find(q => q.state === 'hidden'); if (!q) return; q.state = 'active'; w.events.push({ type: 'WORLD_EVENT', id: 'quest', text: L(w, ASK[q.id][1], ASK[q.id][2]), from: ASK[q.id][0], tone: 'info' }); }
 export const quest = (w: World, id: Quest['id']) => w.quests.find(q => q.id === id && q.state === 'active');
 export function finishQuest(w: World, id: Quest['id']) { const q = quest(w, id); if (!q) return; q.state = 'completed'; changeReputation(w, QUESTS[id].r); w.events.push({ type: 'TASK_UPDATED', id, done: true, text: q.title }); }
 
-export interface Target extends Vec { label: string; npcId?: string; kind: 'main' | 'side' | 'exit' }
+export interface Target extends Vec { label: string; wait?: boolean; npcId?: string; kind: 'main' | 'side' | 'exit' }
 /** Next visible action and live marker(s) for every open task. */
 export function nextStep(w: World, m: Mission): { text: string; targets: Target[] } {
   const at = (id: string): Target => ({ x: w.byId[id].x, z: w.byId[id].z, npcId: id, label: PROFILE[id].name, kind: 'main' }), pt = (p: Vec, label: string): Target => ({ x: p.x, z: p.z, label, kind: 'main' });
-  if (m.state === 'completed') return { text: 'Done', targets: [] };
-  if (m.state === 'locked') return { text: 'Unlocks when the other five are done', targets: [] };
+  if (m.state === 'completed') return { text: L(w, 'Done', 'Ho gaya'), targets: [] };
+  if (m.state === 'locked') return { text: L(w, 'Unlocks when the other five are done', 'Pehle baaki paanch kaam karo'), targets: [] };
   const left = Object.keys(m.flags).filter(f => !m.flags[f]);
   switch (m.id) {
-    case 'M01': return { text: 'Take it to the gift counter', targets: [pt(ANCHORS.gift, 'Gift counter')] };
-    case 'M02': return { text: `Find ${left.map(l => PROFILE[l].name).join(' and ')} in the lounge`, targets: left.map(at) };
-    case 'M03': return { text: 'Anika and Vikram are on the stage', targets: [at('bride')] };
-    case 'M04': if (m.stage === 0) return { text: 'Ask Kabir, the photographer', targets: [at('kabir')] };
-      if (left.length) return { text: `Invite ${left.map(l => PROFILE[l].name).join(' and ')}`, targets: left.map(at) };
-      if (!photoReady(w)) return { text: 'They are walking to the stage. Do something else meanwhile', targets: [pt(ANCHORS.photographer, 'Wait here')] };
-      return { text: 'Everyone is there. Tell Kabir', targets: [at('kabir')] };
-    case 'M05': return w.carrying.plate ? { text: 'Take your plate to a table', targets: EATING.map(e => pt(e, 'Eat here')).sort((a, b) => dist(a, w.player) - dist(b, w.player)).slice(0, 1) } : w.dinnerOpen ? { text: 'Fill a plate at the buffet', targets: [pt(ANCHORS.buffet, 'Buffet')] } : { text: 'The buffet opens in a minute', targets: [] };
-    case 'M06': return { text: `Find ${left.map(l => PROFILE[l].name).join(' and ')}`, targets: left.map(at) };
+    case 'M01': return { text: L(w, 'Take it to the shagun counter', 'Shagun counter par de do'), targets: [pt(ANCHORS.gift, 'Shagun counter')] };
+    case 'M02': return { text: L(w, `Touch ${left.map(l => PROFILE[l].name).join(' and ')}'s feet in the baithak`, `Baithak mein ${left.map(l => PROFILE[l].name).join(' aur ')} ke pair chhuo`), targets: left.map(at) };
+    case 'M03': return { text: L(w, 'Anika and Vikram are on the stage', 'Anika aur Vikram stage par baithe hain'), targets: [at('bride')] };
+    case 'M04': if (m.stage === 0) return { text: L(w, 'Ask Kabir, the photographer', 'Photographer Kabir se baat karo'), targets: [at('kabir')] };
+      if (left.length) return { text: L(w, `Invite ${left.map(l => PROFILE[l].name).join(' and ')}`, `${left.map(l => PROFILE[l].name).join(' aur ')} ko stage par bulao`), targets: left.map(at) };
+      if (!photoReady(w)) return { text: L(w, 'They are walking to the stage. Do something else meanwhile', 'Woh stage par aa rahe hain. Tab tak doosra kaam karo'), targets: [{ ...pt(ANCHORS.photographer, L(w, 'Wait here', 'Yahan ruko')), wait: true }] };
+      return { text: L(w, 'Everyone is there. Tell Kabir', 'Sab aa gaye! Kabir ko bolo'), targets: [at('kabir')] };
+    case 'M05': return w.carrying.plate ? { text: L(w, 'Take your plate to a table', 'Plate lekar table par baitho'), targets: EATING.map(e => pt(e, L(w, 'Eat here', 'Yahan khao'))).sort((a, b) => dist(a, w.player) - dist(b, w.player)).slice(0, 1) } : w.dinnerOpen ? { text: L(w, 'Fill a plate at the buffet', 'Buffet se plate bharo'), targets: [pt(ANCHORS.buffet, 'Buffet')] } : { text: L(w, 'The buffet opens in a minute', 'Khaana ek minute mein lagega'), targets: [] };
+    case 'M06': return { text: L(w, `Find ${left.map(l => PROFILE[l].name).join(' and ')}`, `${left.map(l => PROFILE[l].name).join(' aur ')} ko dhoondho`), targets: left.map(at) };
   } return { text: '', targets: [] };
 }
 export function questStep(w: World, q: Quest): { text: string; targets: Target[] } {
   const at = (id: string): Target => ({ x: w.byId[id].x, z: w.byId[id].z, npcId: id, label: PROFILE[id].name, kind: 'side' }), pt = (p: Vec, label: string): Target => ({ x: p.x, z: p.z, label, kind: 'side' });
   switch (q.id) {
-    case 'toy': return w.carrying.toy ? { text: 'Give it back to Ish', targets: [at('ish')] } : { text: 'Look around the dance floor', targets: [pt(q.spot!, 'Toy')] };
-    case 'phone': return w.carrying.phone ? { text: 'Return it to Arjun', targets: [at('arjun')] } : { text: 'Lounge or garden', targets: [pt(q.spot!, 'Phone')] };
-    case 'chai': return w.carrying.tea ? { text: 'Deliver it warm', targets: [at('nana')] } : { text: 'Pick one up at the chai cart', targets: [pt(ANCHORS.chai, 'Chai')] };
-    case 'dance': return { text: `${Math.min(5, Math.floor(q.progress))} of 5 seconds danced`, targets: [pt(ANCHORS.hall, 'Dance')] };
-    case 'photohelp': return w.byId.neel.invited ? { text: 'Neel is on his way', targets: [] } : { text: 'Talk to Neel', targets: [at('neel')] };
+    case 'toy': return w.carrying.toy ? { text: L(w, 'Give it back to Ish', 'Ish ko wapas do'), targets: [at('ish')] } : { text: L(w, 'Look around the dance floor', 'Dance floor ke aas-paas dekho'), targets: [pt(q.spot!, 'Haathi')] };
+    case 'phone': return w.carrying.phone ? { text: L(w, 'Return it to Arjun', 'Arjun ko lauta do'), targets: [at('arjun')] } : { text: L(w, 'Baithak or garden', 'Baithak ya garden mein dekho'), targets: [pt(q.spot!, 'Phone')] };
+    case 'chai': return w.carrying.tea ? { text: L(w, 'Deliver it warm', 'Garam garam pahunchao'), targets: [at('nana')] } : { text: L(w, 'Pick one up at the chai cart', 'Chai cart se le lo'), targets: [pt(ANCHORS.chai, 'Chai')] };
+    case 'dance': return { text: L(w, `${Math.min(5, Math.floor(q.progress))} of 5 seconds danced`, `${Math.min(5, Math.floor(q.progress))}/5 second naach liye`), targets: [pt(ANCHORS.hall, 'Dance')] };
+    case 'joota': return w.carrying.joota ? { text: L(w, 'Slip them to Riya', 'Chupke se Riya ko de do'), targets: [at('riya')] } : { text: L(w, 'Near the mandap. Act natural', 'Mandap ke paas. Normal dikho'), targets: [pt(q.spot!, 'Joote')] };
+    case 'mehndi': return { text: L(w, 'Mehndi corner, east side', 'Mehndi corner mein Shabnam Didi'), targets: [pt(ANCHORS.mehndi, 'Mehndi')] };
+    case 'phool': return { text: L(w, 'Stand in front of the mandap', 'Mandap ke saamne jao'), targets: [pt(ANCHORS.mandap, 'Mandap')] };
+    case 'photohelp': return w.byId.neel.invited ? { text: L(w, 'Neel is on his way', 'Neel raaste mein hai'), targets: [] } : { text: L(w, 'Talk to Neel', 'Neel se baat karo'), targets: [at('neel')] };
   }
 }
 export function allTargets(w: World): Target[] {
   if (w.mode === 'survival') return w.duties.map(d => d.kind === 'dance' ? { ...ANCHORS.hall, label: 'Dance', kind: 'main' } : { x: w.byId[d.npcId!].x, z: w.byId[d.npcId!].z, npcId: d.npcId, label: PROFILE[d.npcId!].name, kind: 'main' });
-  if (allDone(w)) return [{ ...ANCHORS.exit, label: 'Leave', kind: 'exit' }];
+  if (allDone(w)) return [{ ...ANCHORS.exit, label: L(w, 'Leave', 'Niklo!'), kind: 'exit' }];
   return [...w.missions.flatMap(m => nextStep(w, m).targets), ...w.quests.filter(q => q.state === 'active').flatMap(q => questStep(w, q).targets)];
 }
 export function missing(w: World): string[] {
-  const out = w.missions.filter(m => m.state !== 'completed').map(m => m.title); if (w.player.reputation < BAL.exitReputation) out.push(`Repair relationships first (reputation ${Math.round(w.player.reputation)} of ${BAL.exitReputation})`); return out;
+  const out = w.missions.filter(m => m.state !== 'completed').map(m => m.title); if (w.player.reputation < BAL.exitReputation) out.push(L(w, `Repair relationships first (reputation ${Math.round(w.player.reputation)} of ${BAL.exitReputation})`, `Pehle rishte sudhaaro (izzat ${Math.round(w.player.reputation)}/${BAL.exitReputation})`)); return out;
 }
 /** Social Survival: small obligations keep arriving, each with a deadline. */
 export function stepDuties(w: World, dt: number, dancing: boolean) {
@@ -101,7 +114,7 @@ export function stepDuties(w: World, dt: number, dancing: boolean) {
   }
   for (const d of [...w.duties]) {
     if (d.kind === 'dance' && dancing) { d.progress += dt; if (d.progress >= 4) finishDuty(w, d.id); }
-    if (w.elapsed > d.deadline) { w.duties = w.duties.filter(o => o !== d); w.stats.missed++; w.player.energy = Math.max(0, w.player.energy - S.miss); changeReputation(w, -4); w.events.push({ type: 'WORLD_EVENT', id: 'missed', text: d.kind === 'dance' ? 'You skipped the dance. People noticed.' : `${PROFILE[d.npcId!].name} gave up waiting for you.`, tone: 'bad' }); }
+    if (w.elapsed > d.deadline) { w.duties = w.duties.filter(o => o !== d); w.stats.missed++; w.player.energy = Math.max(0, w.player.energy - S.miss); changeReputation(w, -4); w.events.push({ type: 'WORLD_EVENT', id: 'missed', text: d.kind === 'dance' ? L(w, 'You skipped the dance. People noticed.', 'Naache nahi tum! Sabne notice kiya.') : L(w, `${PROFILE[d.npcId!].name} gave up waiting for you.`, `${PROFILE[d.npcId!].name} wait karke chale gaye. Naraz hain.`), tone: 'bad' }); }
   }
 }
-export function finishDuty(w: World, id: number) { const d = w.duties.find(d => d.id === id); if (!d) return; w.duties = w.duties.filter(o => o !== d); w.stats.duties++; w.player.energy = Math.min(100, w.player.energy + BAL.survival.reward); w.events.push({ type: 'TASK_UPDATED', id: 'duty', done: true, text: d.kind === 'dance' ? 'Danced' : `Met ${PROFILE[d.npcId!].name}` }); }
+export function finishDuty(w: World, id: number) { const d = w.duties.find(d => d.id === id); if (!d) return; w.duties = w.duties.filter(o => o !== d); w.stats.duties++; w.player.energy = Math.min(100, w.player.energy + BAL.survival.reward); w.events.push({ type: 'TASK_UPDATED', id: 'duty', done: true, text: d.kind === 'dance' ? L(w, 'Danced', 'Naach liye') : L(w, `Met ${PROFILE[d.npcId!].name}`, `${PROFILE[d.npcId!].name} se mil liye`) }); }

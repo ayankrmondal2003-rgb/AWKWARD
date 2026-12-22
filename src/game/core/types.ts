@@ -20,7 +20,7 @@ export interface Npc extends Vec {
 export interface Player extends Vec { px: number; pz: number; facing: number; moving: boolean; sprinting: boolean; sprintId: number; energy: number; reputation: number; slots: ItemId[]; restFor: number; gardenUsed: number; earbuds: boolean }
 export type ItemId = 'chai' | 'sweets';
 export interface Mission { id: string; title: string; deps: string[]; stage: number; flags: Record<string, boolean>; state: 'locked' | 'available' | 'active' | 'completed'; completedAt: number | null }
-export interface Quest { id: 'toy' | 'chai' | 'phone' | 'dance' | 'photohelp'; title: string; stage: number; spot?: Vec; progress: number; state: 'hidden' | 'active' | 'completed' }
+export interface Quest { id: 'toy' | 'chai' | 'phone' | 'dance' | 'photohelp' | 'joota' | 'mehndi' | 'phool'; title: string; stage: number; spot?: Vec; progress: number; state: 'hidden' | 'active' | 'completed' }
 export interface Duty { id: number; kind: 'meet' | 'dance'; npcId?: string; deadline: number; progress: number }
 export interface Option { action: ActionId; label: string; e: number; r: number; s: number; dur: number; tag: string; give?: string }
 export interface Encounter { npcId: string; forced: boolean; line: string; ai: boolean; options: Option[]; selected: number; elapsed: number }
@@ -31,13 +31,13 @@ export type GameEvent =
   | { type: 'NPC_NOTICED'; npcId: string; reason: string }
   | { type: 'ENCOUNTER_START'; npcId: string; forced: boolean } | { type: 'ENCOUNTER_RESOLVE'; npcId: string; action: ActionId; text: string; ai: boolean }
   | { type: 'ITEM_GAIN' | 'ITEM_USE'; item: string } | { type: 'METRIC_CHANGED'; metric: 'energy' | 'reputation' | 'suspicion'; delta: number; npcId?: string }
-  | { type: 'WORLD_EVENT'; id: string; text: string; from?: string; tone?: 'info' | 'good' | 'bad' } | { type: 'PHOTO' } | { type: 'ROUND_END' };
+  | { type: 'WORLD_EVENT'; id: string; text: string; from?: string; tone?: 'info' | 'good' | 'bad' } | { type: 'PHOTO' } | { type: 'SHOWER' } | { type: 'ROUND_END' };
 export interface Result { won: boolean; reason: 'left' | 'time' | 'energy'; score: number; tier: 'S' | 'A' | 'B' | 'C' | null; missions: number; quests: number; energy: number; reputation: number; remaining: number; elapsed: number; awards: string[]; duties: number }
 export interface Adaptation { curiosityBias: number; pastAvoid: string[]; pastBoundary: string[]; easier: boolean }
 export interface World {
   seed: number; mode: Mode; lang: Lang; rng: Rng; phase: 'ready' | 'playing' | 'won' | 'lost'; elapsed: number; remaining: number; player: Player; npcs: Npc[]; byId: Record<string, Npc>;
-  missions: Mission[]; quests: Quest[]; duties: Duty[]; dutySeq: number; nextDuty: number; carrying: { gift: boolean; plate: boolean; toy: boolean; phone: boolean; tea: boolean; photo: boolean };
-  taken: { chai: number; sweets: number; earbuds: boolean }; hail: { npcId: string; t: number } | null; encounter: Encounter | null; action: TimedAction | null; focus: Interactable | null; helped: boolean; dinnerOpen: boolean;
+  missions: Mission[]; quests: Quest[]; duties: Duty[]; dutySeq: number; nextDuty: number; carrying: { gift: boolean; plate: boolean; toy: boolean; phone: boolean; tea: boolean; photo: boolean; joota: boolean };
+  taken: { chai: number; sweets: number; golgappa: number; earbuds: boolean }; hail: { npcId: string; t: number } | null; encounter: Encounter | null; action: TimedAction | null; focus: Interactable | null; helped: boolean; dinnerOpen: boolean;
   events: GameEvent[]; grid: Grid; globalCooldown: number; supportUntil: number; supportAt: number; warned: number[];
   director: { nextCheck: number; lastMajor: number; schedule: { id: string; at: number; fired: boolean }[]; interest: Partial<Record<GoalType, number>>; interestUntil: number };
   stats: { ignored: number; forced: number; boundaries: Set<string>; persistentTalks: number; longs: number; briefs: number; talks: number; duties: number; missed: number };

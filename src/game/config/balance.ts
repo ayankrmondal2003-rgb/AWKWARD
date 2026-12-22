@@ -7,7 +7,7 @@ export const BAL = {
   energy: { busyDrain: 0.18, sprintDrain: 0.6, low: 25 },
   exitReputation: 40,
   garden: { warmup: 2, perSecond: 1.5, earbudsBonus: 0.5, cap: 40 },
-  items: { chai: { energy: 12, use: 2, limit: 2 }, sweets: { energy: 8, use: 1, limit: 1 }, slots: 4 },
+  items: { chai: { energy: 12, use: 2, limit: 2 }, sweets: { energy: 8, use: 1, limit: 1 }, golgappa: { energy: 6, use: 2, limit: 2 }, slots: 4 },
   dinner: { energy: 18, plate: 2, eat: 4 },
   actions: {
     brief: { dur: 2, e: 4, r: 3, s: -10 },

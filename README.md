@@ -1,8 +1,10 @@
 # AWKWARD: Survive the family function
 
-A single-player browser game made for LARPATHON. You are at a family wedding. You have six obligations, five minutes and a social battery. Fifteen relatives have their own plans, and some of those plans are you.
+A single-player browser game made for LARPATHON. You are at a big Indian family wedding. You have six obligations, five minutes and a social battery. Twenty relatives and vendors have their own plans, and some of those plans are you.
 
 It needs no account, no API key and no real personal information to play.
+
+**Play it now: https://awkward-zeta.vercel.app/**
 
 ## Play it locally
 
@@ -37,18 +39,24 @@ Finish all six obligations with at least 40 reputation, then leave through the g
 
 On a phone there is a thumb stick, a run button and one action button.
 
-- **Social battery** drains through chats and crowds. At zero the night is over. The garden, chai and sweets restore it, within limits.
-- **Reputation** comes from kindness and finished tasks.
-- **Attention** rises when people see you run or ignore them. Walking past costs nothing, and saying a polite no lowers it.
+- **Social battery** drains through chats and crowds. At zero the night is over. The garden, chai, golgappe and ladoos restore it, within limits.
+- **Reputation** (Izzat) comes from kindness and finished tasks.
+- **Attention** (Nazar) rises when people see you run or ignore them. Walking past costs nothing, and saying a polite no lowers it.
 
-**Modes:** Wedding (5 minutes), Speedrun (3 minutes), Daily Function (one seed per date), Social Survival (endless requests).
+**The venue** is 42 x 33 m: stage, dance floor, baithak, buffet, garden, shagun counter, mandap, mehndi corner, chaat gali and a baraat lane.
+
+**Side favours** include joota chupai (steal the groom's shoes), getting mehndi done and showering petals at the mandap.
+
+**Language:** the game speaks Hinglish. English is in Settings under Language / Bhasha.
+
+**Modes:** Shaadi (5 minutes), Speedrun (3 minutes), Aaj ka Function (one seed per date), Rishtedaar Survival (endless requests).
 
 ## Where the AI is
 
 **The guests are autonomous agents.** This is the core of the game and it runs entirely in the browser.
 
 - *Goals.* Each guest scores possible activities (eat, dance, socialise, rest, look for you) from personality, mood, place and events, then acts through a state machine.
-- *Movement.* A* paths on a grid. When you invite Dad and Riya to the photo, they really walk to the stage.
+- *Movement.* A* paths on a grid. When you invite Papa and Riya to the photo, they really walk to the stage.
 - *Perception.* Range, field of view and line of sight. Furniture and walls block it. The cones on the floor are the same test the guest uses.
 - *Memory.* Guests remember being ignored, a boundary, a long chat or a sprint. It changes what they say and do, and some of it spreads as gossip.
 - *Director.* Schedules dinner and dancing, and spaces out interruptions.
@@ -87,7 +95,7 @@ Run on 22 December 2026, on Windows 11 with Intel Iris Xe graphics, in Chromium.
 
 | ID | Result | Evidence |
 | --- | --- | --- |
-| A01 Fresh load, no account or key | **Partly run** | Passes on the local production build. The hosted URL is not tested because nothing is deployed yet |
+| A01 Fresh load, no account or key | Pass | Local production build and https://awkward-zeta.vercel.app/ (22 Dec 2026): loads signed out, scripted full run won, no game errors. The hosted run was done before the Hinglish and bigger-map update |
 | A02 Movement and collision | Pass | 6,000 random moves stay inside the venue and out of furniture; every spot is reachable |
 | A03 Timer | Pass | Runs with the map open, stops on pause and lost focus, resets to 5:00 |
 | A04 Six missions, photo guests walk | Pass | Pilot and bot runs; rewards cannot repeat |

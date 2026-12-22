@@ -22,10 +22,10 @@ export function play(seed: number, style: Style, mode: Mode = 'wedding', think =
       } else if (!w.action) {
         if (w.hail && style !== 'rude' && w.focus?.npcId === w.hail.npcId) inp.interact = true;
         else {
-          if (p.energy < 28) rest = true; if (p.energy > 48 || p.gardenUsed > 38) rest = false; const ts = allTargets(w).filter(t => t.label !== 'Wait here' || allTargets(w).length === 1), tgt = rest ? ANCHORS.garden : ts.sort((a, b) => dist(a, p) - dist(b, p))[0];
+          if (p.energy < 28) rest = true; if (p.energy > 48 || p.gardenUsed > 38) rest = false; const ts = allTargets(w).filter(t => !t.wait || allTargets(w).length === 1), tgt = rest ? ANCHORS.garden : ts.sort((a, b) => dist(a, p) - dist(b, p))[0];
           if (tgt) {
             const d = dist(p, tgt), isNpc = 'npcId' in tgt && tgt.npcId, key = w.focus?.key;
-            const usable = w.focus && (isNpc ? w.focus.npcId === tgt.npcId : !w.focus.npcId && key !== 'chai' && key !== 'sweets' && key !== 'earbuds' && (key !== 'exit' || allDone(w)));
+            const usable = w.focus && (isNpc ? w.focus.npcId === tgt.npcId : !w.focus.npcId && key !== 'chai' && key !== 'sweets' && key !== 'earbuds' && key !== 'golgappa' && (key !== 'exit' || allDone(w)));
             if (!rest && usable && d < 1.45) inp.interact = true;
             else if (d > (rest ? .8 : isNpc ? 1.1 : .3)) {
               if (w.elapsed > replan) { replan = w.elapsed + .5; path = findPath(w.grid, p, tgt) ?? []; }

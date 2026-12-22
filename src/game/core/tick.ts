@@ -2,6 +2,7 @@ import { BAL } from '../config/balance';
 import { ZONES, inRect, zoneAt } from '../config/venue';
 import { stepDirector } from '../ai/director';
 import { onDanceFloor, separate, stepHail, stepNpc } from '../ai/fsm';
+import { L } from '../ai/memory';
 import { perceive } from '../ai/perception';
 import { changeEnergy, choose, closePolitely, interactables, stepEncounter, useSlot } from '../systems/interactions';
 import { finishQuest, photoFallback, quest, stepDuties } from '../systems/missions';
@@ -15,7 +16,7 @@ export function tick(w: World, inp: Input, dt: number = BAL.step) {
   if (w.phase !== 'playing') return; const p = w.player, S = BAL.survival; frame = Math.round(w.elapsed / dt);
   p.px = p.x; p.pz = p.z; for (const n of w.npcs) { n.px = n.x; n.pz = n.z; }
   w.elapsed += dt; w.remaining -= dt;
-  for (const s of BAL.time.warn) if (w.remaining <= s && !w.warned.includes(s)) { w.warned.push(s); w.events.push({ type: 'WORLD_EVENT', id: 'time', text: s === 60 ? 'One minute left.' : 'Fifteen seconds!', tone: 'bad' }); }
+  for (const s of BAL.time.warn) if (w.remaining <= s && !w.warned.includes(s)) { w.warned.push(s); w.events.push({ type: 'WORLD_EVENT', id: 'time', text: s === 60 ? L(w, 'One minute left.', 'Bas ek minute bacha hai!') : L(w, 'Fifteen seconds!', 'Pandrah second! Bhaago!'), tone: 'bad' }); }
   const zone = zoneAt(p); let drain = zone && ZONES[zone].busy ? BAL.energy.busyDrain : 0; if (w.mode === 'survival') drain += S.drain + w.elapsed * S.ramp; if (p.sprinting && p.moving) drain += BAL.energy.sprintDrain;
   p.energy = Math.max(0, p.energy - drain * dt);
   if (p.energy <= 0) return finish(w, false, 'energy'); if (w.remaining <= 0) { w.remaining = 0; return finish(w, false, 'time'); }
