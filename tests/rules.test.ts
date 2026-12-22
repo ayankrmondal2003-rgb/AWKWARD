@@ -15,6 +15,8 @@ import { finish, scoreOf, tierOf } from '../src/game/systems/scoring';
 import { adaptation, defaults, record, sanitize } from '../src/game/systems/persistence';
 import { bestKey } from '../src/game/systems/persistence';
 import { chugli } from '../src/game/systems/familyChat';
+import { PROFILES } from '../src/game/config/npcProfiles';
+import { SCENES } from '../src/game/config/scenes';
 import type { Input, World } from '../src/game/core/types';
 const still: Input = { mx: 0, mz: 0, sprint: false }, mk = (seed = 1): World => { const w = createWorld({ seed, mode: 'wedding' }); begin(w); return w; };
 const run = (w: World, s: number, i: Input = still) => { for (let k = 0; k < Math.round(s / BAL.step); k++) tick(w, i); };
@@ -72,6 +74,18 @@ describe('phone, chugli and difficulty', () => {
     expect(sanitize({ version: 1, name: '<img src=x>', look: { outfit: 'spacesuit', main: 'red;}', scale: 99 } })).toMatchObject({ name: 'img srcx', look: { outfit: 'kurta', main: '#14A38B', scale: 1 } });
   });
   it('chugli never comes from the person being talked about twice in one go', () => { for (let i = 0; i < 9; i++) { const w = mk(i); chugli(w, w.byId.dev); chugli(w, w.byId.dev); expect(w.chatQueue.every(c => c.from !== 'dev')).toBe(true); } });
+});
+describe('dialogue scenes', () => {
+  it('every guest has scenes that fit the screen and never assume who the player is', () => {
+    for (const p of PROFILES) { expect(SCENES[p.id]?.length, p.id).toBeGreaterThanOrEqual(2); for (const s of SCENES[p.id]) for (const lang of [0, 1]) {
+      expect(s.line[lang].length, s.line[lang]).toBeLessThanOrEqual(90); for (const a of ['brief', 'long', 'boundary'] as const) { const [say, back] = s[a]; expect(say[lang].length, say[lang]).toBeLessThanOrEqual(64); expect(back[lang].length, back[lang]).toBeLessThanOrEqual(90); expect(say[lang]).not.toMatch(/\b\w+(ta|ti|raha|rahi|unga|ungi) hoon\b|\b\w+(unga|ungi)\b/i); }
+    } }
+  });
+  it('answers match the question, the comeback matches the answer, and a long chat leaks', () => {
+    const w = createWorld({ seed: 4, mode: 'wedding', lang: 'hinglish', name: 'Chintu' }); begin(w); const n = w.byId.meera; w.npcs.forEach(x => x.cooldownUntil = 1e9); startEncounter(w, n, false); const s = SCENES.meera.find(s => s.line[1] === w.encounter!.line)!; expect(s).toBeTruthy();
+    const o = w.encounter!.options.find(o => o.action === 'long')!; expect(o.label).toBe(s.long[0][1]); const rep = w.player.reputation; w.encounter = null; resolve(w, n, o); expect(n.bubble!.text).toBe(s.long[1][1]); const after = w.player.reputation; run(w, 8); expect(w.events.some(e => e.type === 'CHAT' && (e as any).from === 'meera')).toBe(true); expect(w.player.reputation).toBe(after); expect(after).toBeGreaterThan(rep);
+  });
+  it('a guest does not repeat a line in four chats', () => { const w = mk(2), n = w.byId.dev, seen = new Set<string>(); for (let i = 0; i < 4; i++) { startEncounter(w, n, false); seen.add(w.encounter!.line); const o = w.encounter!.options.find(o => o.action === 'brief')!; w.encounter = null; resolve(w, n, o); } expect(seen.size).toBe(4); });
 });
 describe('shaadi rituals', () => {
   const act = (w: World, key: string, at: { x: number; z: number }) => { w.player.x = at.x; w.player.z = at.z; const i = interactables(w).find(i => i.key === key); expect(i, key).toBeTruthy(); i!.run(); w.npcs.forEach(n => n.cooldownUntil = 1e9); run(w, 4.2); };

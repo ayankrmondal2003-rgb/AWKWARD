@@ -1,3 +1,4 @@
+import type { Scene } from '../config/scenes';
 import type { Profile } from '../config/npcProfiles';
 import type { ZoneId } from '../config/venue';
 import type { Diff, Rules } from '../config/balance';
@@ -16,7 +17,7 @@ export interface Npc extends Vec {
   suspicion: number; relationship: number; curiosity: number; visible: boolean; seenFor: number; lastSeen: (Vec & { t: number }) | null; memory: Memory[];
   cooldownUntil: number; partnerId: string | null; invited: boolean; invitedAt: number; needs: { hunger: number; fatigue: number; dance: number };
   thinkAt: number; performUntil: number; approachStart: number; replanAt: number; stuckFor: number; lastConcern: number; respectful: boolean;
-  sprintId: number; sprintGain: number; repAt: number; repTotal: number; gossipAt: number; socialUntil: number; supportAt: number; bubble: { text: string; until: number; tone: 'talk' | 'alert' | 'gossip' } | null; scores: Record<string, number>; knownZone: ZoneId | null; lines: number;
+  sprintId: number; sprintGain: number; repAt: number; repTotal: number; gossipAt: number; socialUntil: number; supportAt: number; bubble: { text: string; until: number; tone: 'talk' | 'alert' | 'gossip' } | null; scores: Record<string, number>; knownZone: ZoneId | null; scene: Scene | null; lines: number;
 }
 export interface Player extends Vec { px: number; pz: number; facing: number; moving: boolean; sprinting: boolean; sprintId: number; energy: number; reputation: number; slots: ItemId[]; restFor: number; gardenUsed: number; earbuds: boolean; phone: boolean; phoneFor: number; phoneHit: number }
 export type ItemId = 'chai' | 'sweets';

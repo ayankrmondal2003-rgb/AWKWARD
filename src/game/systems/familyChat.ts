@@ -7,6 +7,8 @@ type T = [en: string, hi: string];
 const KID: T = ['The kid', 'Bachche'];
 const COMPLAIN: T[] = [
   ['{n} looked straight at me and walked off. I am fine. Totally fine.', '{n} ne mujhe dekh ke bhi ignore kar diya. Koi baat nahi. Hum toh paraaye hain.'],
+  ['{n} saw me, turned around, and pretended to be a pillar.', '{n} ne mujhe dekha, palte, aur khambe ban gaye. KHAMBE!'],
+  ['I waved at {n}. The waiter waved back. At least someone is cultured.', 'Maine {n} ko haath hilaya. Waiter ne wapas hilaya. Usme sanskaar hain.'],
   ['I called out to {n} so nicely. No reply. This generation!', 'Maine itne pyaar se awaaz di, {n} ne suna hi nahi. Aaj kal ki generation!'],
   ['Does {n} not recognise me now? I held that child as a baby.', '{n} ne mujhe pehchana nahi kya? Godi mein khilaya hai maine!'],
   ['Breaking news: {n} has no time for family.', 'Breaking news: {n} ke paas parivaar ke liye time nahi hai.'],
@@ -16,16 +18,16 @@ const PILE: Record<string, T[]> = {
   dev: [['This is what happens with too much phone and no networking.', 'Yeh sab phone ka asar hai. Networking zero.'], ['In our time we greeted even the caterer.', 'Hamare zamaane mein hum halwai ko bhi namaste karte the.']],
   phupha: [['Good. Now you know how I felt about the invitation card.', 'Ab pata chala? Card par mera naam bhi aise hi chhota tha.'], ['Nobody listens to me either. Leave it.', 'Meri bhi kaun sunta hai is ghar mein. Rehne do.']],
   mom: [['What?? I will talk to them. At home.', 'Kya?? Ghar chalo, phir baat karti hoon.'], ['Beta, reply here right now.', 'Beta, abhi ke abhi yahan reply karo.']],
-  nani: [['Must be hungry, poor thing. Someone give them food.', 'Bhookh lagi hogi bechare ko. Koi khaana khilao pehle.']],
-  sona: [['Let it go, the music is so loud.', 'Jaane do na, gaana kitna loud hai. Suna nahi hoga.']],
-  riya: [['Guys it is ONE hello. Relax.', 'Arre ek hello hi toh tha. Chill karo sab.']],
+  nani: [['Must be hungry, poor thing. Someone give them food.', 'Bhookh lagi hogi bechare ko. Koi khaana khilao pehle.'], ['How do I send a photo of my knee', 'ghutne ki photo kaise bhejte hain isme']],
+  sona: [['Let it go. I also ignore all of you, nobody noticed.', 'Jaane do na. Main bhi sabko ignore karti hoon, kisi ne notice kiya?']],
+  riya: [['Guys it is ONE hello. Relax.', 'Arre ek hello hi toh tha. Chill karo sab.'], ['Muting this group. Again.', 'Group mute kar rahi hoon. Phir se. Love you all.']],
 };
 const STARE: [string, T][] = [
   ['nana', ['Is {n} here for the wedding or for the phone?', '{n} ko shaadi mein bulaya tha ya phone chalane?']],
   ['meera', ['Someone is smiling at their phone. Who is it, beta?', 'Phone dekh ke muskura rahe ho... kaun hai, beta?']],
   ['dad', ['Put the phone in your pocket. People are watching.', 'Phone jeb mein rakho. Log dekh rahe hain.']],
 ];
-const FORGIVE: T[] = [['Fine, fine. Come and eat something.', 'Chalo theek hai, maaf kiya. Aake kuch kha lo.'], ['See? Such a good child. I always said so.', 'Dekha? Kitne sanskaari hain. Main toh hamesha kehti thi.'], ['Okay. But next time stop and talk for two minutes.', 'Theek hai. Agli baar do minute ruk ke baat karna.']];
+const FORGIVE: T[] = [['Fine, fine. Come and eat something.', 'Chalo theek hai, maaf kiya. Aake kuch kha lo.'], ['See? Such a good child. I always said so.', 'Dekha? Kitne sanskaari hain. Main toh hamesha kehti thi.'], ['Okay. But next time stop and talk for two minutes.', 'Theek hai. Agli baar do minute ruk ke baat karna.'], ['Forgiven. I had already told eleven people though.', 'Maaf kiya. Waise gyarah logon ko bata chuke the hum.']];
 const fill = (w: World, t: T) => L(w, ...t).replace('{n}', w.name || L(w, ...KID));
 const later = (w: World, wait: number, from: string, t: T) => w.chatQueue.push({ at: w.elapsed + wait, from, text: fill(w, t) });
 export const post = (w: World, from: string, text: string, about?: string) => w.events.push({ type: 'CHAT', from, text, about });

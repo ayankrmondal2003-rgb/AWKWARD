@@ -1,122 +1,56 @@
 import type { ActionId } from '../core/types';
 /** Authored script, [English, Hinglish]. The game is complete with only this file; the LLM adds variety. */
 export type T = [string, string];
-export const OPENERS: Record<string, T[]> = {
-  meera: [
-    ['Beta! Engineering, na? What package are they giving these days?', 'Arre beta! Engineering kar rahe ho na? Package kitna mil raha hai aajkal?'],
-    ['There you are! I told everyone you would come find me.', 'Lo, aa gaye! Maine sabko bola tha, mujhse mile bina jaoge hi nahi.'],
-    ['Quick question. Only one. Okay, maybe four.', 'Bas ek chhota sa sawaal. Achha chalo, chaar.'],
-    ['Sharma ji\'s kid also came. Topper. Anyway, how are you?', 'Sharma ji ka beta bhi aaya hai. Topper hai. Khair, tum batao?'],
-    ['I saw your photo from Goa. Who was standing next to you?', 'Goa wali photo dekhi maine. Woh saath mein kaun khada tha, hmm?'],
-    ['You have become so busy! Too busy for Meera Aunty?', 'Bade log ho gaye ho! Aunty ke liye do minute bhi nahi?'],
-    ['Tell me everything. Start from last Diwali.', 'Sab kuch batao. Pichhli Diwali se shuru karo, main free hoon.'],
-  ],
-  dev: [
-    ['So, champion, what is the five-year plan?', 'Haan toh champion, agle paanch saal ka kya plan hai?'],
-    ['In my first job I reached office before the building opened.', 'Hamare zamaane mein main office guard se pehle pahunch jaata tha.'],
-    ['Have you considered an MBA? Sit, I will explain.', 'MBA ka socha hai? Baitho, aaram se samjhata hoon.'],
-    ['I will review your CV. Do you have it on you?', 'Apna CV bhejo mujhe. Abhi hai? WhatsApp kar do.'],
-    ['Networking, beta. Everything is networking. Even this paneer.', 'Networking, beta. Sab networking hai. Yeh paneer bhi networking hai.'],
-    ['You are still doing that computer thing?', 'Abhi bhi woh computer wala kaam chal raha hai?'],
-    ['Let me tell you what I told my manager in 1997.', 'Suno, 1997 mein maine apne boss ko seedha bol diya tha...'],
-  ],
-  elder: [
-    ['Did you eat? Tell me the truth.', 'Khaana khaya? Sach sach batana, meri kasam.'],
-    ['Come here, let me look at you properly.', 'Idhar aa, theek se dekhne de. Kitne duble ho gaye!'],
-    ['You were this small at the last wedding.', 'Itne se the tum, jab pichhli baar godi mein uthaya tha.'],
-    ['Are you getting enough sleep, beta?', 'Raat ko phone rakh ke sote ho na, beta?'],
-    ['So many people. I only wanted to see you.', 'Itni bheed hai. Meri aankhein toh bas tumhe dhoondh rahi thi.'],
-    ['Wear a sweater. I know it is indoors.', 'Sweater pehno, thand lag jaayegi. Haan, andar bhi.'],
-  ],
-  mom: [
-    ['Did you greet everyone? EVERYONE?', 'Sabse mile? Sabse matlab SABSE?'],
-    ['Stand straight, people are looking.', 'Seedhe khade raho, log dekh rahe hain.'],
-    ['Where is the shagun envelope? Do not lose it.', 'Shagun sambhaal ke rakha hai na? Kho mat dena!'],
-    ['Your phone was off. I called eleven times.', 'Phone kyun nahi uthaya? Gyarah missed call hain meri!'],
-  ],
-  dad: [
-    ['Five minutes and we leave. I said that at eight.', 'Bas paanch minute mein nikalte hain. Aath baje bhi yahi bola tha.'],
-    ['Did you see the parking? Someone blocked my car.', 'Parking dekhi? Kisi ne meri gaadi block kar di hai.'],
-    ['The dal is good. Do not tell your mother I had seconds.', 'Dal makhani zabardast hai. Mummy ko mat batana, do baar li.'],
-  ],
-  cousin: [
-    ['You have the face of someone looking for the exit.', 'Bhai, teri shakal bol rahi hai: "gate kidhar hai?"'],
-    ['I have been "just coming" for forty minutes.', 'Chaalis minute se sabko "bas paanch minute" bol rakha hai.'],
-    ['The garden is quiet. You did not hear it from me.', 'Garden mein full shaanti hai. Maine kuch nahi bola, theek?'],
-    ['Rate the DJ. Be honest. Be cruel.', 'DJ ko rating do. Teesri baar "London Thumakda" baja raha hai.'],
-    ['Meera Aunty is doing rounds. Stay sharp.', 'Alert! Meera Aunty round par nikli hain. Bach ke!'],
-    ['How many people have asked about your plans?', 'Ab tak kitno ne poocha "aage kya karna hai"?'],
-  ],
-  neutral: [
-    ['Lovely function. Is it always this loud?', 'Kya shaadi hai yaar! Kaan mein abhi bhi dhol baj raha hai.'],
-    ['Remind me, whose side are you from?', 'Aap ladke wale ho ya ladki wale?'],
-    ['Did you try the gulab jamun? Go before Neel finds them.', 'Gulab jamun try kiya? Neel ke pahunchne se pehle jao!'],
-    ['I love weddings. My shoes do not.', 'Shaadi toh mast hai, par naye joote kaat rahe hain.'],
-    ['Somebody said there is a group photo. Somebody always does.', 'Suna hai group photo hai. Matlab ek ghanta aur.'],
-    ['You look like you could use some chai.', 'Chehra bata raha hai, ek cutting chai banti hai.'],
-  ],
-  bride: [['You came! Please tell me there is still food left.', 'Tum aa gaye! Bolo na, golgappe bache hain? Subah se bhookhi hoon.'], ['This lehenga weighs more than I do.', 'Yeh lehenga mujhse zyada bhaari hai. Par photo achhi aa rahi hai na?']],
-  groom: [['Is my turban straight? Do not lie to me today.', 'Pagdi seedhi hai? Aaj ke din jhooth mat bolna, yaar.'], ['The horse did not like me. I met four hundred people. You are my favourite.', 'Ghodi ne pehle hi reject kar diya tha. Ab chaar sau log mil chuke. Tum favourite ho!']],
-  kabir: [['I need Papa and Riya for the family photo. They keep vanishing.', 'Family photo ke liye Papa aur Riya chahiye. Dono phir gaayab!'], ['The light is perfect. The people are missing.', 'Light ekdum perfect hai. Bas log gaayab hain.']],
-  caterer: [['One paneer per person. Fine. Two. Do not tell anyone.', 'Ek plate, ek paneer. Achha chalo do. Kisi ko batana mat!'], ['Four hundred guests called. Six hundred came.', 'Chaar sau log bulaye the, chhe sau aa gaye. Hisaab lagao!']],
-  ish: [['Do you know I can burp the alphabet?', 'Pata hai? Main poora ABCD dakaar mein bol sakta hoon!'], ['Are you hiding? I am VERY good at hiding.', 'Chhupan chhupai khel rahe ho? Main champion hoon!']],
-  neel: [['I came for the paneer. The wedding is a bonus.', 'Main toh paneer ke liye aaya hoon. Shaadi toh bonus hai.'], ['Starters round four. No regrets.', 'Starters ka chautha round chal raha hai. Zero regret.']],
-  phupha: [['Nobody asked me if I want tea. It is fine. I am not upset.', 'Kisi ne chai tak nahi poochhi. Koi baat nahi, main naraz nahi hoon.'], ['My name was spelled wrong on the card. I came anyway.', 'Card par mera naam galat chhapa tha. Phir bhi aaya hoon, dekh lo.'], ['At our wedding there were TWO kinds of raita.', 'Hamari shaadi mein raita DO tarah ka tha. Do!']],
-  pandit: [['The auspicious hour is passing and the groom is taking selfies.', 'Muhurat nikla ja raha hai, aur dulha selfie le raha hai!'], ['Seven pheras, beta. No fast forward button.', 'Saat phere hote hain beta, isme fast forward nahi hota.']],
-  shabnam: [['Sit, sit. Five minutes. Then no phone for two hours!', 'Aao baitho! Paanch minute ki mehndi, phir do ghante phone band!'], ['The darker the mehndi, the more love. That is science.', 'Mehndi jitni gehri, pyaar utna zyada. Yeh science hai!']],
-  raju: [['Spicy or sweet? Think carefully. There is no undo.', 'Teekha ya meetha? Soch lo, undo nahi hota!'], ['One aunty ate forty-two. She is still in line.', 'Ek aunty bayalees kha chuki hain. Abhi bhi line mein hain!']],
-  dholi: [['One command from you and I start. BALLE BALLE!', 'Bas ishaara karo, abhi bajata hoon. BALLE BALLE!'], ['Your uncle danced for one hour. The horse got tired.', 'Aapke chacha ne ek ghanta naagin dance kiya. Ghodi thak gayi!']],
-};
 /** Lines that prove the guest remembers. Keyed by latest relevant memory. */
 export const MEMORY: Record<string, T[]> = {
-  ignored: [['I called you before and you walked right past. Everything okay?', 'Pehle awaaz di thi, tum seedha nikal gaye. Sab theek hai na?'], ['Second attempt! You did not hear me last time, I think.', 'Doosri koshish! Pichhli baar toh aise nikle jaise jaante hi nahi.']],
-  sprint: [['Why were you running? Is there a fire or a buffet?', 'Itna bhaag kyun rahe the? Aag lagi hai ya khaana lag gaya?'], ['I saw you sprint past. Olympic trials?', 'Daudte dekha tumhe! Baraat chhoot rahi thi kya?']],
-  boundary: [['I remember, no personal questions. So, how is the food?', 'Yaad hai baba, personal sawaal nahi. Toh khaana kaisa laga?'], ['You told me clearly last time. I liked that. All good?', 'Pichhli baar tumne saaf bol diya tha. Achha laga mujhe. Sab badhiya?']],
-  long: [['Our chat earlier made my evening. What happened after that?', 'Pehle wali gupshup se din ban gaya. Phir aage kya hua?']],
-  brief: [['You said two words and left. I am back for the rest.', 'Do shabd bol ke khisak gaye the. Ab baaki kahani sunao!']],
-  gossip: [['{src} says you have been rushing around. True?', '{src} se suna, tum poori shaadi mein bhaag-daud kar rahe ho. Sach?']],
-  pastAvoid: [['Last function you escaped me. Not today!', 'Pichhle function mein haath se nikal gaye the. Aaj nahi!']],
-  pastBoundary: [['Last time you were honest with me about needing space. I respect that.', 'Pichhli baar tumne pyaar se bola tha thoda space chahiye. Respect hai.']],
+  ignored: [["I called you and you walked off like a film hero. Without the music.", "Awaaz di thi, tum hero ki tarah nikal gaye. Bas background music nahi tha."], ["Attempt number two! I have cancelled my knees for you.", "Doosri koshish! Tumhare peeche ghutne ghis gaye mere."]],
+  sprint: [["Why were you running? Fire, or fresh jalebi?", "Itna bhaage kyun? Aag lagi thi ya garam jalebi?"], ["I saw you sprint. The horse is feeling insecure.", "Daudte dekha tumhe. Ghodi insecure ho gayi hai."]],
+  boundary: [["No personal questions, I remember. So, who do YOU think stole the ladoos?", "Yaad hai, personal sawaal nahi. Toh yeh batao, ladoo kisne churaye?"], ["You said no so sweetly, I tried it on my boss. It worked!", "Tumne itne pyaar se mana kiya, maine bhi try kiya. Kaam kar gaya!"]],
+  long: [["I told your story to three people. It now has a tiger in it.", "Tumhari kahani teen logon ko sunayi. Ab usme ek sher bhi hai."], ["Continue! You stopped at the best part and I missed the starters.", "Aage batao! Best part par ruke the, mere starters bhi chhoot gaye."]],
+  brief: [["You gave me two words. I made a full story from them.", "Do shabd bole the tumne. Maine unse poori kahani bana li."], ["Part two, please. The trailer was too short.", "Ab part two sunao. Trailer bahut chhota tha."]],
+  gossip: [["{src} says you're running from someone. Give me the name only.", "{src} bol rahe hain tum kisi se bhaag rahe ho. Bas naam bata do."], ["{src} told me everything. I don't know what, but everything.", "{src} ne sab bata diya. Kya bataya pata nahi, par SAB."]],
+  pastAvoid: [["Last function you escaped through the kitchen. I have posted a guard.", "Pichhli baar kitchen se bhaage the. Aaj wahan guard khada hai."]],
+  pastBoundary: [["Last time you asked for space. See, I'm standing one full tile away.", "Pichhli baar space maanga tha. Dekho, poori ek tile door khade hain."]],
 };
-export const HAIL: T[] = [['Beta! One minute!', 'Beta! Ek minute idhar aana!'], ['Arre, over here!', 'Arre suno toh! Idhar, idhar!'], ['Hello hello! Remember me?', 'Pehchana? Bachpan mein dekha tha!'], ['Wait wait wait!', 'Ruko ruko ruko! Kahan bhaage?']];
+export const HAIL: T[] = [["Beta! One minute! My minute, not yours!", "Beta! Ek minute! Mera wala minute!"], ["Stop! I know that walk!", "Ruko! Yeh chaal pehchanti hai duniya!"], ["Guess who I am! Wrong! Come here!", "Pehchana? Nahi na? Idhar aao!"], ["Don't look at the gate, look at me!", "Gate ko mat dekho, idhar dekho!"], ["I have hot gossip and it's getting cold!", "Garam gossip hai, thandi ho rahi hai!"]];
 export const CHOICES: Record<ActionId, T[]> = {
-  brief: [['All good! Just helping around today.', 'Sab badhiya ji! Bas shaadi ke kaam mein lage hain.'], ['Namaste! So good to see you.', 'Namaste ji! Aapse milke dil khush ho gaya.'], ['Busy with projects. You look great!', 'Bas chal raha hai sab. Aap toh aaj chamak rahe ho!']],
-  long: [['Okay, sit. Let me tell you properly.', 'Achha baitho, chai mangao. Aaj poori kahani sunaate hain.'], ['Let me tell you about my latest project.', 'Suniye na, naye project mein kya kya hua!'], ['First you tell me, how have you been?', 'Pehle aap batao, ghar par sab kaise hain?']],
-  boundary: [['I\'d rather not get into that today.', 'Aaj uski baat rehne dete hain, please.'], ['I need a small breather. Talk later?', 'Thoda saans le loon? Phir aaram se baat karte hain.'], ['That one\'s private, but thank you for asking.', 'Woh thoda personal hai ji, par poochhne ke liye shukriya.']],
-  help: [['Have you tried the paneer? Go before it\'s gone.', 'Aapne paneer tikka khaya? Jaldi jaiye, khatam ho raha hai!'], ['The golgappa stall has no line right now!', 'Golgappe ki line abhi khaali hai! Bhaagiye!']],
-  invite: [['Family photo at the stage! Can you head over?', 'Stage par family photo hai! Chaliye na, sab wait kar rahe hain.']],
-  remind: [['They\'re waiting at the stage. Jaldi!', 'Photographer bhaiya ro rahe hain. Jaldi stage par!']],
-  congratulate: [['Congratulations, both of you! So happy for you.', 'Bahut bahut badhai ho! Jodi ekdum Rab ne bana di wali hai!']],
-  goodbye: [['I\'m heading out now. Love you, see you at home.', 'Achha, ab hum nikalte hain. Ghar par milte hain!']],
-  give: [['This is for you!', 'Yeh lijiye, khaas aapke liye!']],
-  photo: [['Everyone\'s here. Take the photo!', 'Sab aa gaye! Kheencho photo. Bolo "Paneeeer!"']],
+  brief: [["All good! Survived so far.", "Sab badhiya! Abhi tak zinda hain."], ["Namaste! You're looking dangerous today.", "Namaste ji! Aaj toh aap qayamat lag rahe ho."], ["Life is like this raita. Spread out, but fine.", "Zindagi raite jaisi hai. Phaili hui, par theek hai."]],
+  long: [["Sit. This story needs chai and two witnesses.", "Baitho. Is kahani mein chai aur do gawah lagenge."], ["Okay, but swear you won't tell the group.", "Theek hai, par kasam khao group mein nahi daaloge."], ["First your gossip, then mine. Fair trade.", "Pehle aap apni gossip do, phir hum. Barabar sauda!"]],
+  boundary: [["That file is confidential today.", "Woh file aaj confidential hai ji."], ["My battery is low. Can we talk after a breather?", "Battery low hai. Thoda saans le ke milte hain?"], ["Let's keep that one a mystery, please.", "Isko raaz hi rehne dete hain, please."]],
+  help: [["I heard the paneer is down to its last eleven pieces.", "Suna hai paneer ke sirf gyarah piece bache hain."], ["Quick! Raju Bhaiya is giving free sukhi puri!", "Jaldi! Raju Bhaiya free sukhi puri de rahe hain!"], ["Someone over there claims they dance better than you!", "Udhar koi aapse better dance ka daava kar raha hai!"]],
+  invite: [["Family photo at the stage! Your good side is needed.", "Stage par family photo hai! Aapki achhi wali side chahiye."]],
+  remind: [["Kabir is aging. Stage, now!", "Kabir ke baal safed ho rahe hain. Stage par chalo!"]],
+  congratulate: [["Congratulations! You two look like the poster of a hit film.", "Badhai ho! Dono superhit picture ka poster lag rahe ho!"]],
+  goodbye: [["I'm leaving. For real. Not the one-hour kind.", "Ab nikalte hain. Sach mein. Ek ghante wala bye nahi."]],
+  give: [["This is for you!", "Yeh lijiye, khaas aapke liye!"]],
+  photo: [["Everyone's here! Shoot before somebody gets hungry!", "Sab aa gaye! Kheencho, isse pehle kisi ko bhookh lage!"]],
 };
 /** Touching the grandparents' feet, and the blessing that follows. */
 export const PRANAM: T = ['Pranam! (touch their feet)', 'Pranam! Aashirwad dijiye. (pair chhuo)'];
-export const BLESS: T[] = [['Bless you, beta. Live long. Now eat.', 'Jeete raho beta! Khush raho. Ab jaake khaana khao.'], ['May you always be happy. Here, take this 500.', 'Sada sukhi raho! Yeh lo paanch sau, kisi ko batana mat.'], ['God bless. You have grown so tall!', 'Bhagwan bhala kare! Kitne bade ho gaye ho!']];
+export const BLESS: T[] = [["Live long! Longer than this DJ's playlist.", "Jeete raho! Is DJ ki playlist se bhi lamba."], ["Bless you. Take this 500. Officially it's a hundred.", "Sada sukhi raho! Yeh lo paanch sau. Sabko bolna sau tha."], ["May you get everything you want. And a seat in every train.", "Jo chaaho woh mile! Aur har train mein window seat bhi."], ["Good. Now come up slowly, my blessing isn't finished.", "Khush raho! Dheere uthna, aashirwad abhi chal raha hai."]];
 export const REACTIONS: Record<string, Partial<Record<ActionId, T[]>>> = {
   supportive: {
-    brief: [['Good, good. Go enjoy.', 'Shabaash! Jao, maze karo.'], ['That smile is enough for me.', 'Bas, yeh muskaan bani rahe.'], ['Come back if you need anything.', 'Kuch chahiye ho toh awaaz dena.']],
-    long: [['I am so glad you told me.', 'Dil halka ho gaya tumse baat karke.'], ['You always make me laugh.', 'Hasa hasa ke pet dard kar diya!'], ['See, this is why I like weddings.', 'Isi liye toh shaadiyan achhi lagti hain.']],
-    boundary: [['Of course. Take your time.', 'Haan haan, bilkul. Aaram se.'], ['Say no more. Go breathe.', 'Samajh gaye. Jao, thodi hawa khao.'], ['Good for you for saying it.', 'Achha kiya jo saaf bol diya.']],
-    help: [['On it!', 'Tension mat lo, ho jaayega!'], ['Consider it done.', 'Samjho kaam ho gaya.'], ['Ooh, food. Going.', 'Arre waah! Chalo chalo.']],
+    brief: [["That smile cost me nothing and made my night.", "Is muskaan ka toh GST bhi nahi lagta. Waah!"], ["Good. If you need an alibi, call me.", "Badhiya. Alibi chahiye ho toh bata dena."], ["Go enjoy. I'll handle the aunties.", "Jao maze karo. Aunty department hum dekh lenge."]],
+    long: [["I laughed so much my safety pin opened.", "Itna hase ki safety pin khul gayi!"], ["This needs to be a web series.", "Is par toh web series banni chahiye."], ["I'm taking this secret to my grave. Or till dinner.", "Yeh raaz seene mein dafan. Kam se kam dinner tak."]],
+    boundary: [["Say no more. Actually, literally, say no more.", "Bas bas, aage kuch mat bolo. Samajh gaye."], ["Go breathe. I'll say you're in the washroom.", "Jao, saans lo. Bol denge washroom mein ho."], ["Good! I wish I'd learned that at your age.", "Shabaash! Kaash yeh humne bhi pehle seekha hota."]],
+    help: [["Eleven pieces? Move. MOVE.", "Kya?! Hato hato, raasta do!"], ["I smell a trap. A delicious trap.", "Jaal lag raha hai. Par swaadisht jaal."], ["Going! If I don't return, eat my kulfi.", "Jaate hain! Na lautein toh meri kulfi kha lena."]],
   },
   persistent: {
-    brief: [['Hmm. That was a short answer.', 'Hmm. Itna chhota jawab? Theek hai.'], ['Okay okay, but we will talk later!', 'Achha jao, par baad mein poori baat hogi!'], ['Busy bee! Fine, go.', 'Bade busy ho bhai! Chalo, jao.']],
-    long: [['Now THIS is a conversation!', 'Yeh hui na baat! Isko kehte hain gupshup!'], ['Wonderful! I will tell everyone.', 'Kya baat hai! Kal tak poori colony ko pata hoga.'], ['You should visit us. I will call you.', 'Kabhi ghar aao, chai samosa pakka!']],
-    boundary: [['Oh. Fair enough, beta. I ask too much.', 'Oh. Sahi baat hai beta, sawaal zyada ho gaye.'], ['Achha, okay. No problem.', 'Achha achha, koi baat nahi.'], ['Said nicely. I respect that.', 'Kitne pyaar se mana kiya. Maan gaye!']],
-    help: [['Food? Why did nobody tell me!', 'Haww, pehle kyun nahi bataya!'], ['Good idea. Hold my question.', 'Achha idea! Sawaal yaad rakhna mera.'], ['Fine, but save my place here.', 'Jaate hain, par meri kursi rokna!']],
+    brief: [["That's not an answer, that's a trailer.", "Yeh jawab nahi, trailer tha. Picture baaki hai!"], ["Hmm. Suspicious. I like it.", "Hmm. Daal mein kuch kaala hai. Mazaa aa gaya!"], ["Fine, go. I'll make up the rest.", "Jao jao. Baaki kahani hum khud bana lenge."]],
+    long: [["STOP. Start again, I forgot to record.", "RUKO! Phir se bolo, record karna bhool gaye."], ["This is better than my serial. And that has a naagin.", "Mere serial se bhi zyada masala hai. Usme toh naagin hai!"], ["Come home on Sunday. Bring this same drama.", "Sunday ko ghar aao. Yahi drama saath laana."]],
+    boundary: [["Rejected so politely that I want to say thank you.", "Itne pyaar se mana kiya ki thank you bolne ka mann hai."], ["Fair. I'll go bother my own family.", "Sahi hai. Jaate hain, apne ghar walon ko pakdte hain."], ["Okay! Question deleted. From both sides.", "Theek hai! Sawaal delete. Delete for everyone."]],
+    help: [["WHAT? Hold my purse. Hold my question.", "KYA?! Mera sawaal pakdo, abhi aaye!"], ["You're distracting me. It's working.", "Baat ghuma rahe ho. Aur kaam bhi kar raha hai."], ["I'll be back. With food AND questions.", "Wapas aayenge. Khaana bhi laayenge, sawaal bhi."]],
   },
   neutral: {
-    brief: [['Nice meeting you!', 'Milke bahut achha laga ji!'], ['Enjoy the evening!', 'Enjoy karo, shaadi roz roz nahi hoti!'], ['Same here. Cheers.', 'Bas aapki dua hai. Milte hain!']],
-    long: [['Ha! I have to remember that one.', 'Haha! Yeh wala toh yaad rakhna padega.'], ['We should have talked sooner.', 'Yaar, pehle kyun nahi mile hum!'], ['Best chat I have had tonight.', 'Aaj ki sabse mast gupshup thi yeh.']],
-    boundary: [['Totally fair.', 'Haan ji, bilkul sahi.'], ['No worries at all.', 'Arre koi tension nahi.'], ['Go, go. I get it.', 'Jao jao, samajh sakte hain.']],
-    help: [['Sure, I can do that.', 'Haan ji, abhi dekhte hain.'], ['Food? Say less.', 'Khaana? Bas, naam hi kaafi hai!'], ['Going, going.', 'Nikal gaye, nikal gaye!']],
+    brief: [["Same. Whose wedding is this again?", "Same here. Waise shaadi kiski hai?"], ["Lovely. I've already forgotten your name.", "Bahut khoob! Naam toh hum abhi se bhool gaye."], ["We should do this again. In silence.", "Phir milte hain. Agli baar chup-chaap."]],
+    long: [["I came for food and got cinema.", "Khaana khaane aaye the, picture dekh li."], ["Wait, that was YOU? You're famous!", "Ruko, woh TUM the? Tum toh famous ho!"], ["I'd clap, but I'm holding raita.", "Taali bajate, par haath mein raita hai."]],
+    boundary: [["Respect. I also came to talk to the food.", "Respect! Hum bhi khaane se hi baat karne aaye hain."], ["No problem. I'll stare at that lamp.", "Koi baat nahi. Hum us lamp ko dekh lenge."], ["Go. If anyone asks, I never saw you.", "Jao. Koi poochhe toh humne tumhe dekha hi nahi."]],
+    help: [["Free? You should have opened with that.", "Yeh baat pehle bolni thi na!"], ["I'm not running. I'm walking with purpose.", "Bhaag nahi rahe. Bas irade se chal rahe hain."], ["Cover me. I'm going in.", "Cover do. Hum andar ja rahe hain!"]],
   },
 };
 export const SPECIAL: Partial<Record<ActionId, T[]>> = {
-  invite: [['Coming! Do I look okay?', 'Aaya aaya! Baal theek hain na mere?'], ['Photo? Say no more.', 'Photo? Chalo, left side meri achhi aati hai.']], remind: [['Yes yes, walking!', 'Haan baba, raaste mein hi hain!']],
-  congratulate: [['Thank you for coming! Eat something!', 'Thank you ji! Khaana kha ke hi jaana, haan!']], goodbye: [['Text when you reach. Love you.', 'Pahunch ke message karna. Aur dahi kha ke niklo!']],
-  give: [['You found it! You are the best.', 'Arre waah, mil gaya! Tum toh jaan ho yaar!']], photo: [['Perfect! One last... no, that is it.', 'Ek number! Bas ek aur... achha nahi, ho gaya.']],
+  invite: [["Photo? My left side has been ready since morning.", "Photo? Left side toh subah se ready hai!"]], remind: [["Coming! I'm walking in slow motion for effect.", "Aa rahe hain! Slow motion mein, style se."]],
+  congratulate: [["Thank you! Eat something or we'll be offended.", "Thank you! Khaana nahi khaya toh rishta khatam."]], goodbye: [["Already? The real drama starts at eleven!", "Itni jaldi? Asli drama toh gyarah baje shuru hoga!"]],
+  give: [["You found it! I'm naming my wifi after you.", "Mil gaya! Aaj se wifi ka naam tumhare naam par."]], photo: [["Perfect! One last... no. Put me down.", "Ek number! Bas ek aur... achha, mat maaro, ho gaya."]],
 };
-export const GUEST_CHAT: T[] = [['The flowers are real!', 'Phool asli hain, maine chhu ke dekha!'], ['Who chose this song?', 'Yeh gaana kisne lagwaya?'], ['Two gulab jamuns so far.', 'Bas chautha gulab jamun hai mera.'], ['My feet hurt.', 'Heels ne jaan le li.'], ['Such a sweet couple.', 'Kitni pyaari jodi hai, nazar na lage!'], ['Is there more chai?', 'Aur chai milegi kya?'], ['How much did this hall cost?', 'Hall ka kiraya kitna hoga?'], ['The baraat was two hours late.', 'Baraat do ghante late aayi thi!'], ['Paneer is finished. I repeat, finished.', 'Paneer khatam. Phir se bol dein, khatam!'], ['Did you see her saree?', 'Unki saree dekhi? Banarasi hai!']];
+export const GUEST_CHAT: T[] = [["The flowers are real. I tasted one.", "Phool asli hain. Chakh ke dekha maine."], ["Who invited the DJ's cousin?", "DJ ke chachere bhai ko kisne bulaya?"], ["Only four gulab jamuns. I'm on a diet.", "Sirf chaar gulab jamun. Diet par hoon."], ["My heels have filed a complaint.", "Heels ne FIR kar di hai mujh par."], ["That uncle is on his third goodbye.", "Woh uncle teesri baar bye bol rahe hain."], ["Is there chai? Or hope?", "Chai milegi? Ya kam se kam umeed?"], ["This hall costs more than my car. And my neighbour's.", "Hall ka kiraya meri gaadi se zyada hai. Padosi ki bhi."], ["The baraat came late. The horse blames Google Maps.", "Baraat late thi. Ghodi ne Google Maps ko blame kiya."], ["The paneer is over. Stay calm. STAY CALM.", "Paneer khatam. Shaant raho. SHAANT RAHO!"], ["Same saree as mine! Hide me!", "Bilkul meri wali saree! Mujhe chhupao!"], ["I heard the raita has a backstory.", "Suna hai raite ki bhi ek dard bhari kahani hai."], ["Don't look. LOOK. Okay, don't look.", "Mat dekho. DEKHO! Achha, ab mat dekho."]];

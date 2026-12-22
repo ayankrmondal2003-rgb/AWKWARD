@@ -17,7 +17,7 @@ export function costOf(n: Npc, a: ActionId, k = 1) {
 }
 const TAG: Record<ActionId, [string, string]> = { brief: ['Brief', 'Chhota jawab'], long: ['Long chat', 'Lambi gupshup'], boundary: ['Boundary', 'Pyaar se mana'], help: ['Redirect', 'Baat ghumao'], invite: ['Invite', 'Bulao'], remind: ['Remind', 'Yaad dilao'], congratulate: ['Congratulate', 'Badhai'], goodbye: ['Goodbye', 'Bye bolo'], give: ['Give', 'De do'], photo: ['Photo', 'Photo'] };
 export function optionsFor(w: World, n: Npc): Option[] {
-  const out: Option[] = [], add = (action: ActionId, label?: string, extra: Partial<Option> = {}) => out.push({ action, label: label ?? tr(w, w.rng.pick(CHOICES[action])), tag: tr(w, TAG[action]), ...costOf(n, action, w.d.cost), ...extra });
+  const out: Option[] = [], add = (action: ActionId, label?: string, extra: Partial<Option> = {}) => out.push({ action, label: label ?? (n.scene && (action === 'brief' || action === 'long' || action === 'boundary') ? tr(w, n.scene[action][0]) : tr(w, w.rng.pick(CHOICES[action]))), tag: tr(w, TAG[action]), ...costOf(n, action, w.d.cost), ...extra });
   const m4 = open(w, 'M04') ? M(w, 'M04') : null, isGuest = n.id === 'dad' || n.id === 'riya';
   if (open(w, 'M06') && M(w, 'M06').flags[n.id] === false) add('goodbye');
   else if ((n.id === 'bride' || n.id === 'groom') && open(w, 'M03')) add('congratulate');
@@ -37,8 +37,8 @@ export function optionsFor(w: World, n: Npc): Option[] {
   } return out;
 }
 export function startEncounter(w: World, n: Npc, forced: boolean) {
-  if (w.encounter || w.phase !== 'playing') return; w.action = null; w.hail = null; const options = optionsFor(w, n), local = openingLine(w, n);
-  const ai = w.textProvider?.(w, n, options.map(o => o.action)) ?? null; w.aiReactions = ai?.reactions ?? null;
+  if (w.encounter || w.phase !== 'playing') return; w.action = null; w.hail = null; const local = openingLine(w, n); let options = optionsFor(w, n);
+  const ai = w.textProvider?.(w, n, options.map(o => o.action)) ?? null; w.aiReactions = ai?.reactions ?? null; if (ai && n.scene) { n.scene = null; options = optionsFor(w, n); } // scripted answers only fit the scripted question
   w.encounter = { npcId: n.id, forced, line: ai?.line ?? local, ai: !!ai, options, selected: -1, elapsed: 0 }; if (n.partnerId) idle(w, n); n.fsm = 'encounter'; n.path = []; n.bubble = null;
   w.events.push({ type: 'ENCOUNTER_START', npcId: n.id, forced });
 }
@@ -59,7 +59,8 @@ export function resolve(w: World, n: Npc, o: Option, forced = true) {
   w.stats.talks++; if (persistent) w.stats.persistentTalks++; if (a === 'boundary') w.stats.boundaries.add(n.id); if (a === 'long') w.stats.longs++; if (a === 'brief') w.stats.briefs++;
   remember(n, { type: a === 'boundary' ? 'boundary' : a === 'long' ? 'long' : 'brief', t: w.elapsed, source: 'self' });
   n.cooldownUntil = w.elapsed + (a === 'boundary' ? BAL.social.boundaryCooldown : BAL.social.cooldown) * w.d.cooldown; w.globalCooldown = w.elapsed + (forced ? BAL.social.globalBuffer : BAL.social.voluntaryBuffer);
-  const text = w.aiReactions?.[a] ?? reactionLine(w, n, a), ai = !!w.aiReactions?.[a]; w.aiReactions = null; say(w, n, text, 3.2); w.events.push({ type: 'ENCOUNTER_RESOLVE', npcId: n.id, action: a, text, ai });
+  const text = w.aiReactions?.[a] ?? reactionLine(w, n, o), ai = !!w.aiReactions?.[a]; w.aiReactions = null; say(w, n, text, Math.max(3.2, text.length * .06));
+  if (a === 'long' && !ai && n.scene?.leak) w.chatQueue.push({ at: w.elapsed + 7, from: n.id, text: tr(w, n.scene.leak).replace('{n}', w.name || T(w, 'The kid', 'Bachche')) }); n.scene = null; w.events.push({ type: 'ENCOUNTER_RESOLVE', npcId: n.id, action: a, text, ai });
   idle(w, n, a === 'help' && !o.give ? 0 : 1.2);
   if (w.missions.length) {
     if (n.id === 'nani' || n.id === 'nana') setFlag(w, 'M02', n.id);
