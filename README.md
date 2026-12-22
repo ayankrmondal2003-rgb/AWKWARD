@@ -25,7 +25,7 @@ npm run dev
 
 ## How to play
 
-On your first visit you dress your character: outfit, colours, skin, hair, pagdi, accessories, height, build and an optional nickname. It is saved in your browser only. You can change it later from **Mera look**.
+Pick a mode on the first page, then dress your character before walking in: outfit, colours, skin, hair, pagdi, accessories, height, build and an optional nickname. It is saved in your browser only. You can also change it from **Mera look** on the first page, or during a game with the clothes button, C or the pause menu. The clock stops while you change.
 
 Finish all six obligations with enough reputation, then leave through the gate.
 
@@ -45,6 +45,7 @@ Best scores are kept separately for each difficulty. The daily run is always Med
 | 1 to 4 | Choose a reply, or use an item |
 | Esc | Politely excuse yourself, or pause |
 | M, P, I | Map, phone, items |
+| C | Change your look |
 | ` (backquote) | Show what each guest is thinking |
 
 On a phone there is a thumb stick, a run button and one action button.

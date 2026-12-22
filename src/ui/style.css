@@ -56,3 +56,5 @@
 .hud:has(.count) .feed,.hud:has(.count) .slots,.hud:has(.count) .touch,.hud:has(.count) .tasks,.hud:has(.count) .meters{display:none}
 @media (max-width:820px){.phone{right:50%;transform:translate(50%,-50%)}.shutp{left:auto;right:6px;top:-50px}.phone{height:min(620px,calc(100% - 130px))}}@media (max-height:520px){.phone{height:calc(100% - 12px)}.big{font-size:34px}.noti{margin-top:6px}.grid{grid-template-columns:repeat(5,1fr)}.app span{width:42px;height:42px}}
 .cform,.scr,.thread{scrollbar-width:thin;scrollbar-color:#8a5a96 transparent}
+/* narrow screens have no room for a fifth button: the pause menu has it */
+@media (max-width:820px){.tool.dress{display:none}}

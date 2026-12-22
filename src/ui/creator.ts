@@ -3,8 +3,9 @@ import { BOTTOMS, BUILDS, CLOTH, EXTRAS, HAIRC, HAIRS, HEIGHTS, OUTFITS, SKINS, 
 import { store } from '../game/systems/persistence';
 import type { App } from './app';
 import { h } from './dom';
-/** Dress up before the wedding. Shown on the first visit and from the menu afterwards. */
-export function creator(a: App, first: boolean) {
+export interface DressUp { title: [string, string]; ok: [string, string]; back: [string, string]; done: () => void; cancel: () => void }
+/** Dress up: between the first page and the wedding, from the menu, or in the middle of a game. */
+export function creator(a: App, o: DressUp) {
   const t = (en: string, hi: string) => a.t(en, hi); let l: Look = a.save.look ?? cleanLook({ mala: false })!, name = a.save.name; const form = h('div', { class: 'cform' }), v = a.view;
   const apply = (show = false) => { v.setLook(l); if (show) v.showFor = 1.6; }, set = (p: Partial<Look>, show = false) => { l = { ...l, ...p }; apply(show); draw(); };
   const group = (label: string, ...k: Node[]) => h('fieldset', {}, h('legend', {}, label), h('div', { class: 'chips' }, ...k));
@@ -16,9 +17,9 @@ export function creator(a: App, first: boolean) {
       group(t('Extras', 'Thoda aur shringaar'), ...EXTRAS.map(([k, en, hi]) => h('button', { type: 'button', class: 'chip', 'data-k': k, 'aria-pressed': String(!!l[k]), onclick: () => set({ [k]: !l[k] }) }, t(en, hi)))), chips(t('Height', 'Kad'), 'scale', HEIGHTS), chips(t('Build', 'Body'), 'wide', BUILDS));
     form.scrollTop = top; if (at) (form.querySelector(`[data-k="${at}"]`) as HTMLElement | null)?.focus({ preventScroll: true });
   };
-  const leave = () => { v.endStudio(); a.menu(); }, before = a.save.look, input = h('input', { type: 'text', id: 'cname', maxlength: '14', value: name, autocomplete: 'off', placeholder: t('Nickname (optional)', 'Pyaar ka naam (optional)'), oninput: (e: Event) => { name = cleanName((e.target as HTMLInputElement).value); } });
+  const before = a.save.look ?? cleanLook({})!, input = h('input', { type: 'text', id: 'cname', maxlength: '14', value: name, autocomplete: 'off', placeholder: t('Nickname (optional)', 'Pyaar ka naam (optional)'), oninput: (e: Event) => { name = cleanName((e.target as HTMLInputElement).value); } });
   const pad = h('div', { class: 'cspin', 'aria-hidden': 'true' }); let x0 = 0; pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); x0 = e.clientX; v.spinHeld = true; }); pad.addEventListener('pointermove', e => { if (v.spinHeld) { v.spin += (e.clientX - x0) * .012; x0 = e.clientX; } }); for (const n of ['pointerup', 'pointercancel']) pad.addEventListener(n, () => { v.spinHeld = false; });
-  const done = () => { a.save.look = l; a.save.name = name.trim(); store(a.save); leave(); };
-  a.set('create', h('main', { class: 'creator' }, pad, h('section', { class: 'cpanel' }, h('header', {}, h('h2', {}, first ? t('Get ready for the shaadi', 'Shaadi ke liye taiyaar ho jao') : t('Change your look', 'Apna look badlo')), h('p', {}, t('This is you tonight. Relatives will comment either way.', 'Aaj raat yeh tum ho. Comment toh rishtedaar phir bhi karenge.')), h('label', { for: 'cname', class: 'sr' }, t('Nickname', 'Naam')), input), form, h('div', { class: 'row' }, h('button', { class: 'btn play', onclick: done }, t('Ready!', 'Taiyaar!')), h('button', { class: 'btn', onclick: () => { l = randomLook(); apply(true); draw(); } }, t('Surprise me', 'Kuch bhi pehna do')), first ? null : h('button', { class: 'btn', onclick: () => { v.setLook(before!); leave(); } }, t('Cancel', 'Rehne do'))))));
+  const done = () => { a.save.look = l; a.save.name = name.trim(); store(a.save); v.endStudio(); o.done(); };
+  a.set('create', h('main', { class: 'creator' }, pad, h('section', { class: 'cpanel' }, h('header', {}, h('h2', {}, t(...o.title)), h('p', {}, t('This is you tonight. Relatives will comment either way.', 'Aaj raat yeh tum ho. Comment toh rishtedaar phir bhi karenge.')), h('label', { for: 'cname', class: 'sr' }, t('Nickname', 'Naam')), input), form, h('div', { class: 'row' }, h('button', { class: 'btn play', onclick: done }, t(...o.ok)), h('button', { class: 'btn', onclick: () => { l = randomLook(); apply(true); draw(); } }, t('Surprise me', 'Kuch bhi pehna do')), h('button', { class: 'btn quit', onclick: () => { v.setLook(before); v.endStudio(); o.cancel(); } }, t(...o.back))))));
   draw(); apply(); v.studio = true; v.spin = 0; v.showFor = 2;
 }
